@@ -1,7 +1,12 @@
 # Bhashini.ai API examples
 
-**Start by translating “Water” into Hindi.** Choose one language or tool.
-You don't need Python to use the other clients, or a microphone for file streaming.
+Bhashini.ai’s REST and WebSocket APIs enable developers to build multilingual
+applications for Indian languages and English.
+
+Use the **REST** examples to translate text and documents, transliterate
+between scripts, extract text from scanned pages, transcribe recordings
+or synthesize speech. Use the **WebSocket** examples to receive live
+transcripts and translations or stream synthesized audio as it is generated.
 
 | Choose your starting point | What you'll need |
 | --- | --- |
@@ -62,8 +67,9 @@ $env:BHASHINI_API_KEY = Read-Host "Bhashini.ai API key" -MaskInput
 Open **one** guide and run its first command after setup, from the repository root:
 [Python](python/README.md), [Node.js](nodejs/README.md), [Java](java/README.md),
 [C#](dotnet/README.md), [PHP](php/README.md) or [Go](go/README.md).
-Each uses the same example. Expect **पानी** or
-a similar Hindi translation. Then [choose another task](#choose-a-task).
+Each guide starts by translating “Water” from English to Hindi. A response
+such as **पानी** confirms that your client can authenticate and reach the
+translation API. Then [choose another task](#choose-a-task).
 
 ### Try cURL instead
 
