@@ -7,7 +7,7 @@ can still use credits.** Run commands from the repository root.
 ## Request bodies
 
 The [JSON files](requests/) are ready-to-send REST bodies for Node.js,
-Java, .NET and cURL. [See which command uses each one](../REFERENCE.md#backend-commands).
+Java, .NET, PHP, Go and cURL. [See which command uses each one](../REFERENCE.md#backend-commands).
 For streaming synthesis the client wraps the same JSON in a WebSocket event.
 Keep credentials out of these files.
 

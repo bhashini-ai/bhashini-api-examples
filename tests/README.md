@@ -6,7 +6,8 @@ responses, never your API key, microphone or live credits.
 ## All clients
 
 Use macOS or Linux with Bash, cURL, Python 3.11+, Node.js 22.7+, JDK 17+,
-Maven and the .NET 10 SDK on your PATH. The first setup downloads dependencies;
+Maven, the .NET 10 SDK, PHP 8.2+ CLI with cURL and Go 1.26+ on your PATH.
+The first setup downloads dependencies;
 it does not contact Bhashini.ai. Use a virtual environment:
 
 ```sh
@@ -14,6 +15,9 @@ python3 -m venv .venv
 source .venv/bin/activate
 python3 -m pip install websockets==15.0.1
 mvn -B -f java/pom.xml compile dependency:copy-dependencies
+php --ri curl
+go -C go mod download
+go -C go mod verify
 ```
 
 Then run the same offline command as [CI](../.github/workflows/examples.yml):
@@ -23,11 +27,14 @@ bash tests/run.sh
 ```
 
 The runner executes both suites below, then [clients.py](clients.py). It
-builds temporary copies using cached Maven dependencies and the local .NET
-SDK. Only the copies point to HTTP and WebSocket servers on loopback. No
+builds temporary copies using cached Maven and Go dependencies and the local
+.NET SDK. Go module downloads and automatic toolchain switching are disabled
+for this run. Only the copies point to HTTP and WebSocket servers on loopback. No
 production endpoint override is required. The tests check multipart uploads,
 JSON, response files, fragmented messages, final transcripts, failure and
-no replay. Postman is checked as a collection, not launched.
+no replay. PHP runs all nine REST tasks. Go runs the REST and WebSocket
+suites, including Ctrl+C cancellation. Postman is checked as a collection,
+not launched.
 
 ## Python examples
 

@@ -7,8 +7,9 @@ See the [REST API reference](https://tts.bhashini.ai/openapi/ui/) for request fi
 
 ## Backend commands
 
-Start with [Node.js](nodejs/README.md), [Java](java/README.md) or
-[C#](dotnet/README.md). Replace the last word in the first translation
+Start with [Node.js](nodejs/README.md), [Java](java/README.md),
+[C#](dotnet/README.md), [PHP](php/README.md) or [Go](go/README.md).
+Replace the last word in the first translation
 command with a task below. **Every task works with no extra arguments.**
 To supply your own input, add the arguments shown in brackets, without
 typing the brackets. Run from the repository root and move old outputs
@@ -32,6 +33,8 @@ path, not the JSON string. For example, `node nodejs/example.mjs tts my-voice.js
 Use `pdf notice.xml` to convert your saved OCR result without running OCR again.
 
 ### Live audio
+
+Use Node.js, Java, .NET or Go for these commands. PHP covers REST only.
 
 | WebSocket task | What happens |
 | --- | --- |
@@ -115,7 +118,7 @@ What should you pass to `--voice` (or `voiceName` in JSON)?
 ### Choose a speech model
 
 The `v1` in `/v1/synthesize` is the API version, not the speech model.
-For Node.js, Java and .NET, set `"ttsModelType": "TTS v2"` or
+For Node.js, Java, .NET, PHP and Go, set `"ttsModelType": "TTS v2"` or
 `"ttsModelType": "TTS v3"` in your [request file](samples/requests/tts.json).
 Both use the same catalog. For TTS v1, use a name like `Female1` in a
 supported language with `Neutral` and omit `ttsModelType`.

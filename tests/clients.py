@@ -67,9 +67,10 @@ class Clients(unittest.TestCase):
             cls.addClassCleanup(server.shutdown)
 
         # No runtime URL override that could send a customer's key to another host.
-        for directory in ("nodejs", "java", "dotnet", "curl", "python/stt"):
+        for directory in ("nodejs", "java", "dotnet", "go", "php", "curl", "python/stt"):
             for src in (ROOT / directory).rglob("*"):
-                if src.suffix not in {".mjs", ".java", ".cs", ".csproj", ".sh", ".py", ".xml"}:
+                if src.suffix not in {".mjs", ".java", ".cs", ".csproj", ".sh", ".py", ".xml",
+                                      ".go", ".mod", ".sum", ".php"}:
                     continue
                 relative = src.relative_to(ROOT)
                 if {"target", "bin", "obj"} & set(relative.parts):
@@ -83,17 +84,22 @@ class Clients(unittest.TestCase):
                     raise ValueError("Unmapped production origin")
                 path.write_text(code, encoding="utf-8")
         cls.env = dict(os.environ, BHASHINI_API_KEY=KEY, NO_PROXY="*", no_proxy="*",
+                       GOPROXY="off", GOTOOLCHAIN="local", GOWORK="off",
                        DOTNET_CLI_TELEMETRY_OPTOUT="1", DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE="true")
         for cmd in (["mvn", "-o", "-q", "-f", "java/pom.xml", "compile", "dependency:copy-dependencies"],
-                    ["dotnet", "build", "dotnet", "--source", str(cls.root), "-p:NuGetAudit=false"]):
+                    ["dotnet", "build", "dotnet", "--source", str(cls.root), "-p:NuGetAudit=false"],
+                    ["go", "-C", "go", "build", "-mod=readonly", "-o", "bhashini", "."],
+                    ["php", "-l", "php/example.php"]):
             subprocess.run(cmd, cwd=cls.root, env=cls.env, check=True, timeout=120)
         cls.languages = {
             "Node": ["node", str(cls.root / "nodejs/example.mjs")],
             "Java": ["java", "-cp", os.pathsep.join(str(cls.root / "java/target" / folder)
                                                    for folder in ("classes", "dependency/*")), "Example"],
             ".NET": ["dotnet", str(cls.root / "dotnet/bin/Debug/net10.0/Examples.dll")],
+            "Go": [str(cls.root / "go/bhashini")],
         }
-        cls.rest = {**cls.languages, "curl": ["bash", str(cls.root / "curl/run.sh")]}
+        cls.rest = {**cls.languages, "PHP": ["php", str(cls.root / "php/example.php")],
+                    "curl": ["bash", str(cls.root / "curl/run.sh")]}
         cls.streams = {**cls.languages, "Python": [sys.executable, "-B", str(cls.root / "python/stt/stream_file.py")]}
 
     @classmethod
@@ -139,8 +145,7 @@ class Clients(unittest.TestCase):
         (self.work / "samples").symlink_to(SAMPLES, target_is_directory=True)
         type(self).scenario = "ok"
 
-    def check_upload(self, task, headers, data):
-        expected, mime, fields = UPLOADS[task]
+    def check_upload(self, headers, data, expected, mime, fields):
         message = BytesParser(policy=default).parsebytes(
             b"Content-Type: " + headers["Content-Type"].encode() + b"\r\n\r\n" + data)
         parts = {part.get_param("name", header="Content-Disposition"): part for part in message.iter_parts()}
@@ -161,7 +166,7 @@ class Clients(unittest.TestCase):
                     self.assertEqual(url, "/v1/" + path)
                     self.assertEqual(headers.get_all("X-API-KEY"), [KEY])
                     if task in UPLOADS:
-                        self.check_upload(task, headers, data)
+                        self.check_upload(headers, data, *UPLOADS[task])
                     elif task == "pdf":
                         self.assertEqual(headers.get_content_type(), "application/xml")
                         self.assertEqual(data, (SAMPLES / "documents/scan.xml").read_bytes())
@@ -177,6 +182,31 @@ class Clients(unittest.TestCase):
                         saved.unlink()
                     else:
                         self.assertIn({"asr": "hello", "batch": "milk"}.get(task, response.decode()), stdout)
+
+    def test_custom_rest_inputs(self):
+        request = {"inputText": "Welcome", "inputLanguage": "English", "outputLanguage": "Kannada"}
+        custom = self.work / "my request.json"
+        custom.write_text(json.dumps(request), encoding="utf-8")
+        invalid = self.work / "invalid.json"
+        invalid.write_text("{", encoding="utf-8")
+        for name, cmd in self.rest.items():
+            if name == "curl":  # The shell walkthrough uses fixed files.
+                continue
+            with self.subTest(client=name):
+                self.http.reply = (200, "text/plain", "ಸ್ವಾಗತ".encode())
+                stdout = self.launch(cmd, "translate", custom.name)
+                self.assertIn("ಸ್ವಾಗತ", stdout)
+                (path, _, body), = self.http.requests
+                self.assertEqual(path, "/v1/translate")
+                self.assertEqual(json.loads(body), request)
+                self.launch(cmd, "translate", invalid.name, success=False)
+                self.assertFalse(self.http.requests)
+
+                self.http.reply = (200, "application/json", b'{"text":"hello"}')
+                self.launch(cmd, "asr", "samples/audio/kannada.wav", "Kannada")
+                (path, headers, body), = self.http.requests
+                self.assertEqual(path, "/v1/asr")
+                self.check_upload(headers, body, "audio/kannada.wav", "audio/wav", {"language": "Kannada"})
 
     def test_rest_rejects_errors_without_replay(self):
         for name, cmd in self.rest.items():

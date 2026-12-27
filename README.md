@@ -9,6 +9,8 @@ You don't need Python to use the other clients, or a microphone for file streami
 | [Node.js / JavaScript](nodejs/README.md) | Node.js 22.7+ |
 | [Java](java/README.md) | JDK 17+ and Maven |
 | [C# / .NET](dotnet/README.md) | .NET 10 SDK |
+| [PHP (REST only)](php/README.md) | PHP 8.2+ CLI with cURL |
+| [Go](go/README.md) | Go 1.26+ |
 | [cURL](#try-curl-instead) | A terminal, no checkout for your first translation |
 | [Postman](postman/README.md) | Import the REST collection and set a local key |
 | [Browser dictation](web-app/README.md) | Local web server and a microphone |
@@ -58,8 +60,9 @@ $env:BHASHINI_API_KEY = Read-Host "Bhashini.ai API key" -MaskInput
 ### 4. Translate your first word
 
 Open **one** guide and run its first command after setup, from the repository root:
-[Python](python/README.md), [Node.js](nodejs/README.md), [Java](java/README.md)
-or [C#](dotnet/README.md). Each uses the same example. Expect **पानी** or
+[Python](python/README.md), [Node.js](nodejs/README.md), [Java](java/README.md),
+[C#](dotnet/README.md), [PHP](php/README.md) or [Go](go/README.md).
+Each uses the same example. Expect **पानी** or
 a similar Hindi translation. Then [choose another task](#choose-a-task).
 
 ### Try cURL instead
@@ -79,11 +82,12 @@ The response is plain text, not JSON. For more requests, see the [cURL guide](cu
 ## Choose a task
 
 Use **REST** for one complete result or **WebSocket** for live updates.
-The command names are the same in Node.js, Java and .NET. Use the
+Node.js, Java, .NET and Go share the same commands. PHP supports the
+same REST commands, but not `stream-tts` or `stream-stt`. Use the
 [backend command reference](REFERENCE.md#backend-commands) for inputs and
 outputs. [cURL](curl/README.md) and [Postman](postman/README.md) cover REST.
 
-| I want to... | Node.js, Java or .NET | Python or browser |
+| I want to... | Backend command | Python or browser |
 | --- | --- | --- |
 | Translate a sentence or batch | `translate`, `batch` | [Text translation](python/translation/README.md) |
 | Translate a document | `document` | [Document translation](python/translation/README.md#translate-a-document) |
