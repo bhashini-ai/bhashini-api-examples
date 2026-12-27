@@ -59,7 +59,7 @@ class DocumentationTests(unittest.TestCase):
         for variant in ("Kashmiri_Arabic", "Manipuri_Bengali", "Sindhi_Arabic"):
             self.assertIn(f"`{variant}`", reference)
 
-    def test_reference_voice_styles_and_streaming_examples(self):
+    def test_reference_voice_styles_and_synthesis_examples(self):
         reference = (ROOT / "REFERENCE.md").read_text(encoding="utf-8")
         catalog = reference.split("### TTS v2 and v3 voices")[1].split("\n### ", 1)[0]
         all_styles = set(re.findall(r"`(\w+)`", catalog.split("**All 11**")[1].split(".")[0]))
@@ -78,12 +78,17 @@ class DocumentationTests(unittest.TestCase):
         self.assertEqual(voices["kn-f1"], all_styles)
         for _, block in shell_blocks():
             for line in block.replace("\\\n", " ").splitlines():
-                if not line.startswith("python python/tts/websocket_tts.py "):
+                if not line.startswith("python python/tts/"):
                     continue
                 args = shlex.split(line)
+                if "--model" in args:
+                    self.assertIn("--voice", args, line)
+                if "--voice" not in args:
+                    continue
                 voice = args[args.index("--voice") + 1]
                 style = args[args.index("--style") + 1] if "--style" in args else "Neutral"
-                if "-" in voice:
+                if "--model" in args or "-" in voice:
+                    self.assertIn(voice, voices, line)
                     self.assertIn(style, voices[voice], line)
 
     def test_local_links_and_heading_anchors(self):

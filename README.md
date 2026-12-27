@@ -101,6 +101,7 @@ The guides include commands, expected results and any extra packages needed.
 | Read printed text in a JPEG or PDF | [Optical character recognition (OCR)](python/ocr/README.md) |
 | Create a searchable PDF from saved OCR results | [XML to PDF](python/ocr/README.md#create-a-searchable-pdf) |
 | Turn text into an MP3 | [Text to speech (TTS)](python/tts/README.md) |
+| Compare speech models using the same voice | [Choose TTS v2 or v3](python/tts/README.md#choose-tts-v2-or-v3) |
 | Type in Kannada and hear English | [Translate and speak](python/tts/README.md#translate-and-speak-in-one-request) |
 | Transcribe one recording or several | [Speech to text (STT or ASR)](python/stt/README.md) |
 | Receive audio as it is generated | [Streaming TTS](python/tts/README.md#receive-audio-as-it-is-generated) |

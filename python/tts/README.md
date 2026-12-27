@@ -25,14 +25,35 @@ python python/tts/simple_tts.py --text "Welcome to the library." --language Engl
 JSON to `/v1/synthesize`. The response is audio, not JSON. For a rejected
 voice, check the [voice IDs and supported styles](../../REFERENCE.md#voices-and-styles).
 
-## Translate and speak in one request
+## Choose TTS v2 or v3
 
-To hear a Kannada greeting in English, choose a new output filename and
-a voice supported in both languages. **Translation and synthesis are
-metered separately.**
+Use `--model` to choose **how speech is generated** and `--voice` to choose
+**who speaks**. All three examples on this page accept `--model v2` or
+`--model v3` with the same [catalog of voices and styles](../../REFERENCE.md#tts-v2-and-v3-voices).
+
+For example, listen to Kannada voice `kn-f1` using TTS v2:
 
 ```sh
-python python/tts/translate_and_synthesize.py --text "ನಮಸ್ಕಾರ. ನೀವು ಹೇಗಿದ್ದೀರಿ?" --source Kannada --target English --voice Female1 --output greeting-en.mp3
+python python/tts/simple_tts.py --text "ನಮಸ್ಕಾರ" --language Kannada --voice kn-f1 --model v2
+```
+
+To compare, rename `tts_output.mp3` first, then run the same command with
+`--model v3`. Each run is a separate synthesis request. You can also
+specify `--style News` for this voice. The default style is `Neutral`.
+
+**What if I omit `--model`?** The examples leave the choice to the API.
+It currently selects TTS v2 for catalog IDs such as `kn-f1` and TTS v1
+for language-specific names such as `Male1` and `Female1`. Those v1 names
+cannot be used with `--model v2` or `--model v3`.
+
+## Translate and speak in one request
+
+To hear a Kannada greeting in English, choose a new output filename and an
+English voice. Here `--model v3` selects the model that speaks the translation.
+**Translation and synthesis are metered separately.**
+
+```sh
+python python/tts/translate_and_synthesize.py --text "ನಮಸ್ಕಾರ. ನೀವು ಹೇಗಿದ್ದೀರಿ?" --source Kannada --target English --voice en-kn-f1 --model v3 --output greeting-en.mp3
 ```
 
 Open `greeting-en.mp3` and listen for the greeting in English.
@@ -55,10 +76,10 @@ matching filenames are overwritten. Pick one example:
 python python/tts/websocket_tts.py --text "नमस्ते। आपका स्वागत है।" --lang Hindi --voice Male1
 ```
 
-Or try slower English speech in WAV files:
+Or try slower English speech in WAV files using TTS v3:
 
 ```sh
-python python/tts/websocket_tts.py --text "Welcome to Bengaluru." --lang English --voice Female1 --encoding WAV --speech-rate 0.85
+python python/tts/websocket_tts.py --text "Welcome to Bengaluru." --lang English --voice en-kn-f1 --model v3 --encoding WAV --speech-rate 0.85
 ```
 
 [websocket_tts.py](websocket_tts.py) sends `Synthesize` to

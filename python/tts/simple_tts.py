@@ -1,13 +1,14 @@
 import argparse
 import os
 import json
+import re
 import requests
 
 # === CONFIGURATION ===
 BASE_URL = "https://tts.bhashini.ai"
 OUTPUT_FILE = "tts_output.mp3"
 
-def synthesize_tts(text: str, language: str, voice_name: str):
+def synthesize_tts(text: str, language: str, voice_name: str, model=None, style=None):
     """Send TTS synthesis request to /v1/synthesize endpoint."""
     api_key = os.getenv("BHASHINI_API_KEY", "").strip()
     if not api_key:
@@ -20,6 +21,10 @@ def synthesize_tts(text: str, language: str, voice_name: str):
         "language": language,
         "voiceName": voice_name
     }
+    if model is not None:
+        payload["ttsModelType"] = f"TTS {model}"
+    if style is not None:
+        payload["voiceStyle"] = style
 
     resp = requests.post(url, headers=headers, data=json.dumps(payload), timeout=120, allow_redirects=False)
     resp.raise_for_status()
@@ -39,7 +44,12 @@ if __name__ == "__main__":
     parser.add_argument("--text", default=text, help="Sentence to speak (default: Hindi sample)")
     parser.add_argument("--language", default="Hindi")
     parser.add_argument("--voice", default="Male1")
+    parser.add_argument("--model", type=str.lower, choices=("v2", "v3"),
+                        help="Speech model for a catalog voice (default: let the API choose)")
+    parser.add_argument("--style", type=str.strip, help="Style supported by the voice (default: Neutral)")
     args = parser.parse_args()
-    if not all(value.strip() for value in (args.text, args.language, args.voice)):
-        parser.error("Specify nonblank text, language and voice.")
-    synthesize_tts(text=args.text, language=args.language, voice_name=args.voice)
+    if not all(value.strip() for value in (args.text, args.language, args.voice)) or args.style == "":
+        parser.error("Text, language, voice and style must not be blank.")
+    if args.model and re.fullmatch(r"(?:Male|Female)\d+", args.voice.strip(), re.IGNORECASE):
+        parser.error("TTS v2 and v3 require a catalog voice. Use --voice kn-f1 for Kannada or en-kn-f1 for English.")
+    synthesize_tts(args.text, args.language, args.voice, model=args.model, style=args.style)

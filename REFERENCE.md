@@ -65,13 +65,25 @@ What should you pass to `--voice` (or `voiceName` in JSON)?
 - **[TTS v2 and v3 voices](#tts-v2-and-v3-voices)** share a catalog of voice IDs such as `kn-f1`.
   Choose a speaker and a style listed for that voice.
 
-The TTS version identifies the speech model, not the API path.
-For example, `/v1/synthesize` accepts voice IDs from the shared TTS v2 and v3 catalog.
+### Choose a speech model
 
-For example, to hear Kannada in a newsreader's tone, use `kn-f1` with `News`:
+The `v1` in `/v1/synthesize` is the API version, not the speech model.
+Use [`--model v2` or `--model v3`](python/tts/README.md#choose-tts-v2-or-v3)
+with a catalog ID. Both models use the same endpoints.
+
+| Python option | REST JSON field | WebSocket field in a `Synthesize` message |
+| --- | --- | --- |
+| `--model v2` | `ttsModelType`: `"TTS v2"` | `ttsInput.ttsModelType`: `"TTS v2"` |
+| `--model v3` | `ttsModelType`: `"TTS v3"` | `ttsInput.ttsModelType`: `"TTS v3"` |
+
+For REST, put `ttsModelType` alongside `voiceName` in the request body.
+For WebSocket, put both fields inside the `ttsInput` object, not in the URL.
+Omitting `--model` leaves `ttsModelType` out of the request.
+
+For example, to hear Kannada in a newsreader's tone with TTS v3:
 
 ```sh
-python python/tts/websocket_tts.py --text "ನಮಸ್ಕಾರ" --lang Kannada --voice kn-f1 --style News
+python python/tts/websocket_tts.py --text "ನಮಸ್ಕಾರ" --lang Kannada --voice kn-f1 --style News --model v3
 ```
 
 This [streaming example](python/tts/README.md#receive-audio-as-it-is-generated)

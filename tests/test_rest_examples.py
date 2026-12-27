@@ -2,6 +2,7 @@
 
 from contextlib import redirect_stderr, redirect_stdout
 import io
+import json
 import os
 from pathlib import Path
 import runpy
@@ -242,6 +243,38 @@ class RestExampleTests(unittest.TestCase):
         self.assertNotIn("files", kwargs)
         self.assertEqual(self.output_pdf.read_bytes(), pdf)
         self.assertEqual(self.xml.read_bytes(), XML)
+
+    def test_model_and_style_on_direct_and_translated_speech(self):
+        for model, label in (("v2", "TTS v2"), ("v3", "TTS v3")):
+            with self.subTest(model=model):
+                # Inspect the basic client's request without writing its fixed output file.
+                self.post.return_value = Mock(headers={})
+                self.run_example(["tts/simple_tts.py", "--text", "नमस्ते", "--voice", "hi-m3",
+                                  "--model", model, "--style", "Conversational"])
+                request = self.check_request("synthesize", KEYS[0], **{"Content-Type": "application/json"})
+                self.assertEqual(json.loads(request["data"]), {
+                    "text": "नमस्ते", "language": "Hindi", "voiceName": "hi-m3",
+                    "ttsModelType": label, "voiceStyle": "Conversational",
+                })
+                self.post.return_value = SimpleNamespace(status_code=200, content=b"ID3audio",
+                                                         headers={"Content-Type": "audio/mpeg"})
+                self.run_example(self.speech_command + ["--model", model, "--voice", "en-kn-f1", "--style", "Book"])
+                self.assertEqual(self.check_request("synthesize", KEYS[0])["json"], {
+                    "text": "ನಮಸ್ಕಾರ", "language": "Kannada", "translateToLanguage": "English",
+                    "voiceName": "en-kn-f1", "ttsModelType": label, "voiceStyle": "Book",
+                })
+                self.assertEqual(self.mp3.read_bytes(), b"ID3audio")
+                self.mp3.unlink()
+
+    def test_invalid_model_or_v1_voice_stops_before_rest_request(self):
+        for command in (["tts/simple_tts.py"], self.speech_command):
+            for args in (["--model", "v4", "--voice", "kn-f1"], ["--model", "v2"],
+                         ["--model", "v3", "--voice", "Female2"], ["--style", " "]):
+                with self.subTest(script=command[0], args=args), redirect_stderr(io.StringIO()), \
+                        self.assertRaises(SystemExit) as error:
+                    self.run_example(command + args)
+                self.assertEqual(error.exception.code, 2)
+        self.post.assert_not_called()
 
     def test_translate_and_synthesize_is_one_request_and_saves_audio(self):
         self.post.return_value = SimpleNamespace(status_code=200, content=b"ID3audio",

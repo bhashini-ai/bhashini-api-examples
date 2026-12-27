@@ -5,6 +5,7 @@ import asyncio
 import json
 import math
 import os
+import re
 from pathlib import Path
 
 import websockets
@@ -22,7 +23,8 @@ async def stop_synthesis(ws):
         pass  # The connection may already be closing.
 
 
-async def tts_client(text, language, voice_name, voice_style, api_key, encoding="MP3", speech_rate=1.0):
+async def tts_client(text, language, voice_name, voice_style, api_key, encoding="MP3", speech_rate=1.0,
+                     model=None):
     uri = f"wss://tts.bhashini.ai/stream/tts?encoding={encoding}"
     payload = {
         "event": "Synthesize",
@@ -34,6 +36,8 @@ async def tts_client(text, language, voice_name, voice_style, api_key, encoding=
             "speechRate": speech_rate,
         },
     }
+    if model is not None:
+        payload["ttsInput"]["ttsModelType"] = f"TTS {model}"
     async with websockets.connect(uri, subprotocols=[f"apikey.{api_key}"]) as ws:
         print("Receiving speech. Press Ctrl+C to cancel.")
         count = 0
@@ -78,6 +82,8 @@ if __name__ == "__main__":
     parser.add_argument("--text", required=True, help="Text to synthesize")
     parser.add_argument("--lang", required=True, help="Language, e.g. Hindi or Kannada")
     parser.add_argument("--voice", required=True, help="Voice name, e.g. hi-f1 or kn-f1")
+    parser.add_argument("--model", type=str.lower, choices=("v2", "v3"),
+                        help="Speech model for a catalog voice (default: let the API choose)")
     parser.add_argument("--style", default="Neutral", help="Voice style (default: Neutral)")
     parser.add_argument("--encoding", type=str.upper, choices=EXTENSIONS, default="MP3")
     parser.add_argument("--speech-rate", type=float, default=1.0, help="1.0 is normal; 1.25 is faster")
@@ -90,11 +96,13 @@ if __name__ == "__main__":
         parser.error("Set BHASHINI_API_KEY in your environment before running this example.")
     if not all(field.strip() for field in (args.text, args.lang, args.voice, args.style)):
         parser.error("Text, language, voice and style must not be blank.")
+    if args.model and re.fullmatch(r"(?:Male|Female)\d+", args.voice.strip(), re.IGNORECASE):
+        parser.error("TTS v2 and v3 require a catalog voice. Use --voice kn-f1 for Kannada or en-kn-f1 for English.")
     if not math.isfinite(args.speech_rate) or args.speech_rate <= 0:
         parser.error("Use a positive, finite speech rate.")
     try:
         asyncio.run(tts_client(args.text, args.lang, args.voice, args.style, api_key,
-                               args.encoding, args.speech_rate))
+                               args.encoding, args.speech_rate, model=args.model))
     except (KeyboardInterrupt, asyncio.CancelledError):
         raise SystemExit("Synthesis cancelled. Already saved chunks are partial.") from None
     except asyncio.TimeoutError:

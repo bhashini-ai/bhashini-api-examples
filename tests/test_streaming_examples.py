@@ -68,6 +68,29 @@ class StreamingTests(unittest.TestCase):
                 path = Path(self.directory.name) / f"chunk_{index}.{extension}"
                 self.assertEqual(path.read_bytes(), expected)
 
+    def test_model_is_inside_synthesize_input_with_voice_and_rate(self):
+        for model, label in (("v2", "TTS v2"), ("v3", "TTS v3")):
+            with self.subTest(model=model):
+                self.connect.reset_mock()
+                self.socket.reset_mock()
+                self.socket.recv.side_effect = [b"speech", '{"event":"done"}']
+                self.run_client(TTS + ["--voice", "en-kn-f1", "--style", "Book", "--model", model,
+                                       "--encoding", "WAV", "--speech-rate", "0.85"])
+                self.connect.assert_called_once_with("wss://tts.bhashini.ai/stream/tts?encoding=WAV",
+                                                     subprotocols=["apikey." + KEY])
+                self.assertEqual(self.controls(), [{"event": "Synthesize", "ttsInput": {
+                    "text": "Hello", "language": "English", "voiceName": "en-kn-f1", "voiceStyle": "Book",
+                    "speechRate": 0.85, "ttsModelType": label,
+                }}])
+
+    def test_invalid_model_or_v1_voice_stops_before_connecting(self):
+        for options in (["--model", "v4", "--voice", "en-kn-f1"], ["--model", "v2"],
+                        ["--model", "v3", "--voice", "Male3"]):
+            with self.subTest(options=options), self.assertRaises(SystemExit) as error:
+                self.run_client(TTS + options)
+            self.assertEqual(error.exception.code, 2)
+        self.connect.assert_not_called()
+
     def test_cancellation_sends_stop_and_retains_completed_chunks(self):
         self.socket.recv.side_effect = [b"saved", asyncio.CancelledError()]
         with self.assertRaisesRegex(SystemExit, "cancelled"):
