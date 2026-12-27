@@ -1,9 +1,9 @@
 # Bhashini.ai API examples
 
-Turn text into speech or speech into text with Python and JavaScript.
-If this is your first visit, [make an MP3](#make-your-first-mp3) and then
-[transcribe it](#turn-the-mp3-back-into-text). You can try both directions
-without a microphone or a sample recording.
+Translate text, change its script, read a scanned page or work with speech
+using Bhashini.ai. Start with [one-time setup](#get-started), then pick a
+task below. For a first request without any files, try [translating one
+word](#translate-or-transliterate) or [making an MP3](#make-your-first-mp3).
 
 ## REST or WebSocket?
 
@@ -12,6 +12,12 @@ Use **REST** when you have the whole input and want one result. Use a
 
 | I want to... | API | Example |
 | --- | --- | --- |
+| Translate a sentence into another language | REST | [Translation](python/translation/translate.py) |
+| Translate several sentences in one request | REST | [Batch translation](#translate-several-texts-at-once) |
+| Translate an HTML, Word or text-based PDF file | REST | [Document translation](#translate-a-document) |
+| Write the same words in another script | REST | [Transliteration](python/transliteration/transliterate.py) |
+| Read printed text from a PDF or JPEG | REST | [Optical character recognition (OCR)](python/ocr/ocr.py) |
+| Turn saved OCR results into a searchable PDF | REST | [Searchable text PDF](#create-a-searchable-pdf-from-ocr-results) |
 | Read a paragraph aloud and save one MP3 | REST | [Text to speech](python/tts/simple_tts.py) |
 | Transcribe a recording | REST | [Speech to text](python/stt/ASRClient.py) |
 | Transcribe several files concurrently | REST | [Async Python client](python/stt/ASRClientAsync.py) |
@@ -22,7 +28,7 @@ Use **REST** when you have the whole input and want one result. Use a
 both mean speech to text. For other services and request fields, browse the
 [REST API reference](https://tts.bhashini.ai/openapi/ui/).
 
-## Make your first MP3
+## Get started
 
 ### 1. Get an API key
 
@@ -55,12 +61,120 @@ printf '\n'
 export BHASHINI_API_KEY
 ```
 
-All five Python examples read `BHASHINI_API_KEY` from the current shell.
+All Python examples read `BHASHINI_API_KEY` from the current shell.
 Use the full key as issued, without an `apikey.` prefix. In a new terminal,
 activate the virtual environment and repeat the key prompt. Keep the key
 out of source files, command arguments, URLs, logs and public browser code.
 
-### 3. Generate speech
+Run the commands below from the repository root. The Python REST examples
+send the key in the `X-API-KEY` header.
+
+## Translate or transliterate
+
+Try the Hindi word **पानी** (water) both ways. The two examples use the same
+text and target, but answer different questions.
+
+### Translation: what does it mean in Kannada?
+
+```bash
+python python/translation/translate.py --text "पानी" --source Hindi --target Kannada
+```
+
+Expect the Kannada word for water, such as **ನೀರು**. Use **language names**
+for both options, for example `English`, `Hindi` or `Kannada`.
+[translate.py](python/translation/translate.py) posts `inputText`,
+`inputLanguage` and `outputLanguage` as JSON to `https://tts.bhashini.ai/v1/translate`.
+
+### Transliteration: how do I write the same sound in Kannada script?
+
+```bash
+python python/transliteration/transliterate.py --text "पानी" --source Devanagari --target Kannada
+```
+
+Expect **ಪಾನೀ**, which still sounds like the Hindi word. Use **script names**:
+Hindi is written in `Devanagari`, so that is the source here.
+[transliterate.py](python/transliteration/transliterate.py) posts `inputText`,
+`inputScript` and `outputScript` as JSON to `https://tts.bhashini.ai/v1/transliterate`.
+Both APIs return plain text, not JSON.
+
+## Translate several texts at once
+
+Repeat `--text` for each item. For example, translate two menu labels from
+English into Hindi:
+
+```bash
+python python/translation/translate_batch.py --source English --target Hindi \
+  --text "Water" --text "Milk"
+```
+
+[translate_batch.py](python/translation/translate_batch.py) sends one JSON
+array to `/v1/translate/batch` and prints the numbered results from
+`translatedSentences` in input order. If a translation is empty, the script
+keeps the successful results, reports the missing item number and exits
+with an error. Retry only the missing items.
+
+## Translate a document
+
+Choose a short document you have permission to upload. For a PDF, try
+selecting a sentence first. If the pages are just scanned images, start
+with [OCR](#read-a-scanned-page) instead.
+
+```bash
+python python/translation/translate_document.py "notice.docx" \
+  --source English --target Hindi --output "notice-hi.docx"
+```
+
+[translate_document.py](python/translation/translate_document.py) sends
+`file`, `inputLanguage` and `outputLanguage` as multipart form fields to
+`/v1/translate/document`. Open the new file to review the translation.
+Use the same format for input and output: HTML, DOC, DOCX or PDF. The
+service builds a new PDF from translated text, so its layout can differ
+from the original.
+
+For both batch and document translation, use `--source Auto` if you need
+language detection. Always specify the target language.
+
+## Read a scanned page
+
+Choose a short PDF or JPEG that you have permission to upload. Replace
+`scan.pdf` with your file path. No sample document is included.
+
+```bash
+python python/ocr/ocr.py "scan.pdf"
+```
+
+[ocr.py](python/ocr/ocr.py) uploads the document to
+`https://tts.bhashini.ai/v1/ocr` as a multipart field named `file`.
+It reads the recognized words from the XML response and prints the text
+in line order, with a blank line between pages. The XML parser uses Python
+3.8 or newer.
+
+If you want a searchable PDF or need layout information, run this **instead**
+to save the original XML. Choose a new filename: `>` replaces an existing
+file. Each OCR run uploads the scan again and can use credits for each page.
+
+```bash
+python python/ocr/ocr.py "scan.pdf" --xml > scan.xml
+```
+
+## Create a searchable PDF from OCR results
+
+If you already have the XML from [the OCR step](#read-a-scanned-page),
+start here. You don't need the original scan or another OCR run.
+
+```bash
+python python/ocr/text_pdf.py "scan.xml" --output "searchable.pdf"
+```
+
+[text_pdf.py](python/ocr/text_pdf.py) posts the saved XML directly to
+`/v1/ocr/text-pdf`. The service uses the recognized words and their positions
+to create a new text PDF, not a copy of the scanned images. Open
+`searchable.pdf` and try searching for a word or copying a sentence.
+
+Both file-producing scripts check `--output` before sending the request.
+Choose a new filename in an existing folder. Neither script overwrites files.
+
+## Make your first MP3
 
 From the repository root, run:
 
@@ -172,7 +286,7 @@ every partial result.
 | --- | --- |
 | Set BHASHINI_API_KEY | Repeat the [key prompt](#2-set-up-python) in the terminal where you run Python. The WebSocket client no longer accepts `--api-key`. |
 | HTTP 401 | Check that you used the full, unexpired key, not its masked identifier. Repeat the key prompt in a new terminal. |
-| HTTP 400 | For synthesis, check the language, voice and text. For transcription, check the file and spoken language. |
+| HTTP 400 | Check the language or script names and their capitalization. For speech, check the voice or spoken language. For OCR, check that the file is a readable PDF or JPEG. |
 | Python cannot find a module or the MP3 | Return to the repository root and activate `.venv`. Check that the first script wrote `tts_output.mp3` there. |
 | The microphone does not start | Open the local HTTP address rather than double-clicking the HTML file. Check microphone permissions and the selected input device. |
 
