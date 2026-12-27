@@ -149,6 +149,24 @@ class DocumentationTests(unittest.TestCase):
             self.assertIn(KANNADA_TRANSLITERATION, guide)
             self.assertIn(KANNADA_TRANSLATION, guide)
 
+    def test_speech_examples_use_the_same_sentence_across_languages(self):
+        reference = (ROOT / "REFERENCE.md").read_text(encoding="utf-8")
+        self.assertIn("> " + KANNADA_TRANSLATION, reference.splitlines())
+        sentences = {"English": BATCH_INPUT[1], "Hindi": BATCH_HINDI[1], "Kannada": KANNADA_TRANSLATION}
+        examples = set()
+        for _, block in shell_blocks():
+            for line in block.splitlines():
+                if not line.startswith("python python/tts/") or "--text" not in line:
+                    continue
+                args = shlex.split(line)
+                flag = next(option for option in ("--language", "--lang", "--source") if option in args)
+                language = args[args.index(flag) + 1]
+                self.assertEqual(args[args.index("--text") + 1], sentences[language], line)
+                examples.add((Path(args[1]).stem, language))
+        self.assertTrue({("simple_tts", "Kannada"), ("translate_and_synthesize", "Kannada"),
+                         ("websocket_tts", "Kannada"), ("websocket_tts", "Hindi"),
+                         ("websocket_tts", "English")} <= examples)
+
     def test_shell_syntax_and_curl_contract(self):
         curl_count = 0
         for name, block in shell_blocks():

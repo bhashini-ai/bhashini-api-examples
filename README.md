@@ -109,8 +109,8 @@ outputs. [cURL](curl/README.md) and [Postman](postman/README.md) cover REST.
 | Write the same sounds in another script | `transliterate` | [Transliteration](python/transliteration/README.md) |
 | Read printed text from a JPEG or PDF | `ocr` | [OCR](python/ocr/README.md) |
 | Create a searchable PDF from OCR XML | `pdf` | [XML to PDF](python/ocr/README.md#create-a-searchable-pdf) |
-| Turn text into an MP3 | `tts` | [TTS and model selection](python/tts/README.md) |
-| Type Kannada and hear English | `translate-speak` | [Translate and speak](python/tts/README.md#translate-and-speak-in-one-request) |
+| Hear a Kannada sentence as an MP3 | `tts` | [TTS and model selection](python/tts/README.md#choose-tts-v2-or-v3) |
+| Hear the same sentence in English | `translate-speak` | [Translate and speak](python/tts/README.md#translate-and-speak-in-one-request) |
 | Transcribe a recording | `asr` | [File upload](python/stt/README.md) |
 | Receive audio as it is generated | `stream-tts` | [Streaming TTS](python/tts/README.md#receive-audio-as-it-is-generated) |
 | Stream a recording with optional translation | `stream-stt` | [File streaming](python/stt/README.md#stream-a-recording) |

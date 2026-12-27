@@ -1,7 +1,7 @@
 import json
 import unittest
 
-from contracts import BATCH_HINDI, BATCH_INPUT, ROOT, PATHS, SAMPLES, UPLOADS
+from contracts import BATCH_HINDI, BATCH_INPUT, KANNADA_TRANSLATION, ROOT, PATHS, SAMPLES, UPLOADS
 
 
 class RequestTests(unittest.TestCase):
@@ -17,9 +17,9 @@ class RequestTests(unittest.TestCase):
         ])
         self.assertEqual(samples["transliterate"], {
             "inputText": BATCH_HINDI[1], "inputScript": "Devanagari", "outputScript": "Kannada"})
-        greeting = {"text": "ನಮಸ್ಕಾರ", "language": "Kannada", "voiceStyle": "Neutral", "speechRate": 1}
-        self.assertEqual(samples["tts"], dict(greeting, voiceName="kn-f1", ttsModelType="TTS v3"))
-        self.assertEqual(samples["translate-speak"], dict(greeting, translateToLanguage="English",
+        speech = {"text": KANNADA_TRANSLATION, "language": "Kannada", "voiceStyle": "Neutral", "speechRate": 1}
+        self.assertEqual(samples["tts"], dict(speech, voiceName="kn-f1", ttsModelType="TTS v3"))
+        self.assertEqual(samples["translate-speak"], dict(speech, translateToLanguage="English",
                                                          voiceName="en-kn-f1", ttsModelType="TTS v2"))
 
     def test_postman_collection_uses_same_contract(self):

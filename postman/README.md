@@ -8,7 +8,7 @@
 
 - **batch** translates two English sentences into Hindi in one request. Look for both results in `translatedSentences`, in input order.
 - **transliterate** writes the second Hindi sentence in Kannada script. [Compare the results](../REFERENCE.md#translation-or-transliteration). You can send either request independently.
-- **tts** and **translate-speak** return MP3 audio. Choose [a voice and model](../REFERENCE.md#voices-and-styles) in the JSON body. Save the response as an MP3.
+- **tts** reads a sentence about the Moon in Kannada. **translate-speak** translates [the same sentence](../REFERENCE.md#hear-the-sentence-in-kannada-or-english) into English and reads it aloud. Save either response as an MP3. To change the speaker, choose [a voice and model](../REFERENCE.md#voices-and-styles) for the language you want to hear.
 - For uploads, use the local [samples](../samples/README.md). If Postman cannot resolve the relative file paths, select each file manually in the request body. Do not upload private recordings to a shared workspace.
 
 | Request | Body | Save or view |

@@ -29,7 +29,8 @@ Hindi text, compare its transcript with the original paragraph:
 python python/stt/ASRClient.py tts_output.mp3 --language Hindi --direct
 ```
 
-For the translated English greeting use `greeting-en.mp3` and `--language English` instead.
+For the [spoken English translation](../tts/README.md#translate-and-speak-in-one-request),
+use `moon-en.mp3` and `--language English` instead.
 
 ## Compress recordings before upload
 

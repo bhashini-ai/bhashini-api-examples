@@ -17,7 +17,8 @@ replace `translate` with one of the following names. **Each run can use credits.
 | `batch` | JSON with two Hindi sentences in the same order as the English inputs |
 | `transliterate` | A Hindi sentence written in Kannada script |
 | `asr` | Transcript JSON in the terminal |
-| `tts`, `translate-speak` | `tts.mp3` or `translate-speak.mp3` |
+| `tts` | A Kannada sentence about the Moon in `tts.mp3` |
+| `translate-speak` | The [same sentence in English](../REFERENCE.md#hear-the-sentence-in-kannada-or-english) in `translate-speak.mp3` |
 | `document` | `translated.html` |
 | `ocr` | `notice.xml` |
 | `pdf` | `searchable.pdf` from the sample XML, not the output of `ocr` |

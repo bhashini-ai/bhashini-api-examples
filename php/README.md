@@ -33,7 +33,8 @@ For example, choose one:
 php php/example.php tts samples/requests/tts.json
 ```
 
-Listen to `tts.mp3` for the Kannada greeting. To compare voices or models,
+Play `tts.mp3` to hear the [Kannada sentence about the Moon](../REFERENCE.md#hear-the-sentence-in-kannada-or-english).
+To compare voices or models,
 move the MP3 first and change the [speech settings](../REFERENCE.md#choose-a-speech-model)
 in your own request file.
 

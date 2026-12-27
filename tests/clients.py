@@ -261,6 +261,9 @@ class Clients(unittest.TestCase):
                         stdout, stderr = process.communicate(timeout=8)
                         self.assertNotIn(KEY.encode(), stdout + stderr)
                         self.assertTrue(self.stopped.wait(2))
+                        self.assertEqual(self.messages[0][2], {
+                            "event": "Synthesize", "ttsInput": json.loads((SAMPLES / "requests/tts.json").read_bytes()),
+                        })
                         self.assertEqual(self.messages[-1][-1], {"event": "Stop"})
                         self.assertEqual(first.read_bytes(), b"first chunk")
                     finally:

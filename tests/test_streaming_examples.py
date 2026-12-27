@@ -12,9 +12,11 @@ import tempfile
 import unittest
 from unittest.mock import AsyncMock, MagicMock, Mock, patch
 
+from contracts import BATCH_INPUT
+
 
 ROOT = Path(__file__).resolve().parents[1] / "python"
-TTS = ["tts/websocket_tts.py", "--text", "Hello", "--lang", "English", "--voice", "Female1"]
+TTS = ["tts/websocket_tts.py", "--text", BATCH_INPUT[1], "--lang", "English", "--voice", "Female1"]
 MIC = ["stt/MicrophoneStreamingClient.py"]
 KEY = "bha_v1_" + "a" * 22 + "." + "b" * 43
 
@@ -61,7 +63,7 @@ class StreamingTests(unittest.TestCase):
             self.connect.assert_called_once_with("wss://tts.bhashini.ai/stream/tts?encoding=" + encoding,
                                                  subprotocols=["apikey." + KEY])
             self.assertEqual(self.controls(), [{"event": "Synthesize", "ttsInput": {
-                "text": "Hello", "language": "English", "voiceName": "Female1", "voiceStyle": "Neutral",
+                "text": BATCH_INPUT[1], "language": "English", "voiceName": "Female1", "voiceStyle": "Neutral",
                 "speechRate": 1.25 if options else 1.0,
             }}])
             for index, expected in enumerate((b"first", b"second")):
@@ -79,7 +81,7 @@ class StreamingTests(unittest.TestCase):
                 self.connect.assert_called_once_with("wss://tts.bhashini.ai/stream/tts?encoding=WAV",
                                                      subprotocols=["apikey." + KEY])
                 self.assertEqual(self.controls(), [{"event": "Synthesize", "ttsInput": {
-                    "text": "Hello", "language": "English", "voiceName": "en-kn-f1", "voiceStyle": "Book",
+                    "text": BATCH_INPUT[1], "language": "English", "voiceName": "en-kn-f1", "voiceStyle": "Book",
                     "speechRate": 0.85, "ttsModelType": label,
                 }}])
 

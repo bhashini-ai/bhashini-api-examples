@@ -50,6 +50,18 @@ Compare the two ways to present that sentence to a Kannada reader:
 
 Both examples include their own input, so you can run either independently.
 
+### Hear the sentence in Kannada or English
+
+Both speech examples start with the Kannada translation:
+
+> ನಾವು ದೂರದರ್ಶಕದ ಮೂಲಕ ಚಂದ್ರನನ್ನು ನೋಡಿದೆವು.
+
+- `tts` reads the sentence aloud in Kannada and saves `tts.mp3`.
+- `translate-speak` translates it into English and saves the spoken translation in `translate-speak.mp3`. Listen for a sentence like “We saw the Moon through a telescope.”
+
+You can run either example on its own. Translation and synthesis are metered
+separately for `translate-speak`.
+
 ### Live audio
 
 Use Node.js, Java, .NET or Go for these commands. PHP covers REST only.
@@ -157,7 +169,7 @@ Omitting `--model` leaves `ttsModelType` out of the request.
 For example, to hear Kannada in a newsreader's tone with TTS v3:
 
 ```sh
-python python/tts/websocket_tts.py --text "ನಮಸ್ಕಾರ" --lang Kannada --voice kn-f1 --style News --model v3
+python python/tts/websocket_tts.py --text "ನಾವು ದೂರದರ್ಶಕದ ಮೂಲಕ ಚಂದ್ರನನ್ನು ನೋಡಿದೆವು." --lang Kannada --voice kn-f1 --style News --model v3
 ```
 
 This [streaming example](python/tts/README.md#receive-audio-as-it-is-generated)

@@ -18,7 +18,7 @@ To speak your own text, supply the language and voice as well. **Each run
 replaces `tts_output.mp3`** in the current directory.
 
 ```sh
-python python/tts/simple_tts.py --text "Welcome to the library." --language English --voice Female1
+python python/tts/simple_tts.py --text "We saw the Moon through a telescope." --language English --voice Female1
 ```
 
 [simple_tts.py](simple_tts.py) sends `text`, `language` and `voiceName` as
@@ -31,10 +31,10 @@ Use `--model` to choose **how speech is generated** and `--voice` to choose
 **who speaks**. All three examples on this page accept `--model v2` or
 `--model v3` with the same [catalog of voices and styles](../../REFERENCE.md#tts-v2-and-v3-voices).
 
-For example, listen to Kannada voice `kn-f1` using TTS v2:
+Listen to `kn-f1` read the same sentence in Kannada using TTS v2:
 
 ```sh
-python python/tts/simple_tts.py --text "ನಮಸ್ಕಾರ" --language Kannada --voice kn-f1 --model v2
+python python/tts/simple_tts.py --text "ನಾವು ದೂರದರ್ಶಕದ ಮೂಲಕ ಚಂದ್ರನನ್ನು ನೋಡಿದೆವು." --language Kannada --voice kn-f1 --model v2
 ```
 
 To compare, rename `tts_output.mp3` first, then run the same command with
@@ -48,15 +48,15 @@ cannot be used with `--model v2` or `--model v3`.
 
 ## Translate and speak in one request
 
-To hear a Kannada greeting in English, choose a new output filename and an
-English voice. Here `--model v3` selects the model that speaks the translation.
+To hear the Kannada sentence in English, choose an English voice and a new
+output filename. Here `--model v3` selects the model that speaks the translation.
 **Translation and synthesis are metered separately.**
 
 ```sh
-python python/tts/translate_and_synthesize.py --text "ನಮಸ್ಕಾರ. ನೀವು ಹೇಗಿದ್ದೀರಿ?" --source Kannada --target English --voice en-kn-f1 --model v3 --output greeting-en.mp3
+python python/tts/translate_and_synthesize.py --text "ನಾವು ದೂರದರ್ಶಕದ ಮೂಲಕ ಚಂದ್ರನನ್ನು ನೋಡಿದೆವು." --source Kannada --target English --voice en-kn-f1 --model v3 --output moon-en.mp3
 ```
 
-Open `greeting-en.mp3` and listen for the greeting in English.
+Play `moon-en.mp3`. You should hear something like “We saw the Moon through a telescope.”
 [translate_and_synthesize.py](translate_and_synthesize.py) adds
 `translateToLanguage` to the same request. To see the translated words
 instead of hearing them, use [text translation](../translation/README.md).
@@ -73,13 +73,13 @@ Move any previous `chunk_*` files first. Numbering restarts at zero and
 matching filenames are overwritten. Pick one example:
 
 ```sh
-python python/tts/websocket_tts.py --text "नमस्ते। आपका स्वागत है।" --lang Hindi --voice Male1
+python python/tts/websocket_tts.py --text "हमने दूरबीन से चाँद देखा।" --lang Hindi --voice Male1
 ```
 
 Or try slower English speech in WAV files using TTS v3:
 
 ```sh
-python python/tts/websocket_tts.py --text "Welcome to Bengaluru." --lang English --voice en-kn-f1 --model v3 --encoding WAV --speech-rate 0.85
+python python/tts/websocket_tts.py --text "We saw the Moon through a telescope." --lang English --voice en-kn-f1 --model v3 --encoding WAV --speech-rate 0.85
 ```
 
 [websocket_tts.py](websocket_tts.py) sends `Synthesize` to

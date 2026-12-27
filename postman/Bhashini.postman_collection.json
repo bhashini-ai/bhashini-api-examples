@@ -116,7 +116,7 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"text\": \"ನಮಸ್ಕಾರ\",\n  \"language\": \"Kannada\",\n  \"voiceName\": \"kn-f1\",\n  \"ttsModelType\": \"TTS v3\",\n  \"voiceStyle\": \"Neutral\",\n  \"speechRate\": 1\n}",
+          "raw": "{\n  \"text\": \"ನಾವು ದೂರದರ್ಶಕದ ಮೂಲಕ ಚಂದ್ರನನ್ನು ನೋಡಿದೆವು.\",\n  \"language\": \"Kannada\",\n  \"voiceName\": \"kn-f1\",\n  \"ttsModelType\": \"TTS v3\",\n  \"voiceStyle\": \"Neutral\",\n  \"speechRate\": 1\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -141,7 +141,7 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"text\": \"ನಮಸ್ಕಾರ\",\n  \"language\": \"Kannada\",\n  \"translateToLanguage\": \"English\",\n  \"voiceName\": \"en-kn-f1\",\n  \"ttsModelType\": \"TTS v2\",\n  \"voiceStyle\": \"Neutral\",\n  \"speechRate\": 1\n}",
+          "raw": "{\n  \"text\": \"ನಾವು ದೂರದರ್ಶಕದ ಮೂಲಕ ಚಂದ್ರನನ್ನು ನೋಡಿದೆವು.\",\n  \"language\": \"Kannada\",\n  \"translateToLanguage\": \"English\",\n  \"voiceName\": \"en-kn-f1\",\n  \"ttsModelType\": \"TTS v2\",\n  \"voiceStyle\": \"Neutral\",\n  \"speechRate\": 1\n}",
           "options": {
             "raw": {
               "language": "json"

@@ -52,7 +52,7 @@ class RestExampleTests(unittest.TestCase):
                                  "--output", str(self.output_pdf)]
         self.pdf_command = [TEXT_PDF, str(self.xml), "--output", str(self.output_pdf)]
         self.mp3 = self.scan.with_name("speech.mp3")
-        self.speech_command = ["tts/translate_and_synthesize.py", "--text", "ನಮಸ್ಕಾರ",
+        self.speech_command = ["tts/translate_and_synthesize.py", "--text", KANNADA_TRANSLATION,
                                "--source", "Kannada", "--target", "English", "--output", str(self.mp3)]
 
     def run_example(self, command, key=KEYS[0]):
@@ -252,18 +252,18 @@ class RestExampleTests(unittest.TestCase):
             with self.subTest(model=model):
                 # Inspect the basic client's request without writing its fixed output file.
                 self.post.return_value = Mock(headers={})
-                self.run_example(["tts/simple_tts.py", "--text", "नमस्ते", "--voice", "hi-m3",
+                self.run_example(["tts/simple_tts.py", "--text", BATCH_HINDI[1], "--voice", "hi-m3",
                                   "--model", model, "--style", "Conversational"])
                 request = self.check_request("synthesize", KEYS[0], **{"Content-Type": "application/json"})
                 self.assertEqual(json.loads(request["data"]), {
-                    "text": "नमस्ते", "language": "Hindi", "voiceName": "hi-m3",
+                    "text": BATCH_HINDI[1], "language": "Hindi", "voiceName": "hi-m3",
                     "ttsModelType": label, "voiceStyle": "Conversational",
                 })
                 self.post.return_value = SimpleNamespace(status_code=200, content=b"ID3audio",
                                                          headers={"Content-Type": "audio/mpeg"})
                 self.run_example(self.speech_command + ["--model", model, "--voice", "en-kn-f1", "--style", "Book"])
                 self.assertEqual(self.check_request("synthesize", KEYS[0])["json"], {
-                    "text": "ನಮಸ್ಕಾರ", "language": "Kannada", "translateToLanguage": "English",
+                    "text": KANNADA_TRANSLATION, "language": "Kannada", "translateToLanguage": "English",
                     "voiceName": "en-kn-f1", "ttsModelType": label, "voiceStyle": "Book",
                 })
                 self.assertEqual(self.mp3.read_bytes(), b"ID3audio")
@@ -286,7 +286,7 @@ class RestExampleTests(unittest.TestCase):
             args = [] if voice == "Female1" else ["--voice", voice]
             self.run_example(self.speech_command + args, key)
             request = self.check_request("synthesize", key)
-            self.assertEqual(request["json"], {"text": "ನಮಸ್ಕಾರ", "language": "Kannada",
+            self.assertEqual(request["json"], {"text": KANNADA_TRANSLATION, "language": "Kannada",
                                                "translateToLanguage": "English", "voiceName": voice})
             self.assertEqual(self.mp3.read_bytes(), b"ID3audio")
             self.mp3.unlink()
