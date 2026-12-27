@@ -16,7 +16,6 @@ expiry and select **Create API key**. Save the **full key** somewhere private
 before selecting **I have saved it**. You can't display it again.
 
 The examples send data to the live service and can use credits. Start small.
-Want to explore without a key? [Run the offline checks](#check-the-examples-offline).
 
 ### 2. Set up Python
 
@@ -129,10 +128,9 @@ takes the key directly in a password field, not from your shell.
 | Operation | Usage measured |
 | --- | --- |
 | Speech synthesis, translation and transliteration | Characters |
-| Speech recognition | Audio duration |
+| Speech recognition | Audio duration in seconds (rounded up) |
 | OCR | Pages |
 | Translate and speak, or transcribe and translate | Both operations separately |
-| Searchable PDF from saved XML and standalone text normalization | Authentication required; currently no separate meter |
 
 See [plans](https://app.bhashini.ai/plans), [Billing & usage](https://app.bhashini.ai/billing)
 and the [REST API reference](https://tts.bhashini.ai/openapi/ui/).
@@ -148,12 +146,5 @@ For language names, script names, voices and styles, see the
 | Billing rejected | Check your active plan and available credits before submitting again. |
 | Timeout or interrupted connection | Check saved output and usage before retrying. A timeout doesn't prove the request failed. |
 | Missing module, file or microphone | See [setup checks](REFERENCE.md#setup-checks). |
-
-## Check the examples offline
-
-From the repository root, run `python3 -B -m unittest discover -s tests`
-(Windows: `py -3 -B -m unittest discover -s tests`). Tests use synthetic keys
-and mock the API and microphone. No paid requests or speech packages are
-needed. See also [browser tests](web-app/README.md#run-the-offline-tests).
 
 [Apache License 2.0](LICENSE)

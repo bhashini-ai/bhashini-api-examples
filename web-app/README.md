@@ -68,12 +68,3 @@ audio. Replace interim text as it changes and commit only final results.
 only hides typing. For a hosted service using your organization's key,
 keep the key on your backend and authenticate users there. Avoid logging
 credentials, audio or transcripts in production.
-
-## Run the offline tests
-
-From the repository root, use Node.js 22.7 or newer. No npm install, real key,
-microphone or network connection is needed.
-
-```sh
-node --test tests/streaming-speech-client.test.mjs
-```

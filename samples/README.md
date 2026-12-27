@@ -1,21 +1,20 @@
 # Sample inputs
 
-All files here use fictional content or simple greetings. They require
-no downloads beyond the checkout. **Running the examples against the API
+These files require no downloads beyond the checkout.
+**Running the examples against the API
 can still use credits.** Run commands from the repository root.
 
 ## Recordings
 
-These short synthetic greetings were generated locally with eSpeak NG
-and converted to 16 kHz mono PCM16 WAV. They are intended to exercise
-[transcription](../python/stt/README.md), not to benchmark recognition
-accuracy. Use the text below as a guide, not an exact expected response.
+All three [transcription samples](../python/stt/README.md) are mono, 16-bit
+PCM WAV files. The table shows the original sample rates and playback
+durations, not the rounded seconds used for billing.
 
-| Recording | Spoken text |
-| --- | --- |
-| [Kannada](audio/kannada.wav) | ನಮಸ್ಕಾರ. ನೀವು ಹೇಗಿದ್ದೀರಿ? |
-| [Hindi](audio/hindi.wav) | नमस्ते। आप कैसे हैं? |
-| [Telugu](audio/telugu.wav) | నమస్కారం. మీరు ఎలా ఉన్నారు? |
+| Recording | Sample rate | Duration |
+| --- | ---: | ---: |
+| [Kannada](audio/kannada.wav) | 48 kHz | 8.97 s |
+| [Hindi](audio/hindi.wav) | 48 kHz | 8.39 s |
+| [Telugu](audio/telugu.wav) | 16 kHz | 23.06 s |
 
 ## Library notice
 

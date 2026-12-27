@@ -20,7 +20,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 GUIDES = [ROOT / "README.md", ROOT / "REFERENCE.md", ROOT / "samples/README.md",
-          ROOT / "web-app/README.md", *sorted(ROOT.glob("python/*/README.md"))]
+          ROOT / "web-app/README.md", ROOT / "tests/README.md", *sorted(ROOT.glob("python/*/README.md"))]
 
 
 def shell_blocks():
@@ -112,16 +112,21 @@ class DocumentationTests(unittest.TestCase):
                         runpy.run_path(str(script), run_name="__main__")
         self.assertEqual(seen, set(ROOT.glob("python/*/*.py")))
 
-    def test_bundled_recordings_are_short_mono_pcm(self):
-        for language in ("kannada", "hindi", "telugu"):
+    def test_bundled_recordings_match_original_pcm_and_documented_durations(self):
+        guide = (ROOT / "samples/README.md").read_text(encoding="utf-8")
+        # Frame counts capture the full duration without rounding to display precision.
+        for language, rate, frames in (
+            ("kannada", 48000, 430779),
+            ("hindi", 48000, 402591),
+            ("telugu", 16000, 368960),
+        ):
             path = ROOT / "samples/audio" / (language + ".wav")
-            with wave.open(str(path), "rb") as recording:
-                self.assertEqual(recording.getparams()[:3], (1, 2, 16000))
-                frames = recording.getnframes()
-                self.assertTrue(16000 < frames < 160000)
+            with self.subTest(language=language), wave.open(str(path), "rb") as recording:
+                self.assertEqual(recording.getparams()[:4], (1, 2, rate, frames))
                 samples = recording.readframes(frames)
                 self.assertEqual(len(samples), 2 * frames)
                 self.assertTrue(any(samples))
+                self.assertIn(f"(audio/{path.name}) | {rate // 1000} kHz | {frames / rate:.2f} s |", guide)
 
     def test_notice_and_ocr_inputs(self):
         documents = ROOT / "samples/documents"

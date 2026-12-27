@@ -54,7 +54,7 @@ only what you need. Each row is independent.
 | [Streaming TTS](python/tts/README.md#receive-audio-as-it-is-generated) | `python -m pip install websockets` | No microphone |
 | [Python microphone](python/stt/README.md#transcribe-your-microphone) | `python -m pip install websockets pyaudio` | Microphone and PortAudio |
 | [Browser dictation](web-app/README.md#run-locally) | None | Local HTTP server and microphone |
-| [Offline Python tests](README.md#check-the-examples-offline) | None | Python 3.8+ |
+| [Offline regression tests](tests/README.md) | None | Python 3.8+ for Python tests; Node.js 22.7+ for browser tests |
 
 - **Module not found:** run `python -m pip --version`. If the path isn't in
   `.venv`, [activate the environment](README.md#returning-to-the-examples)

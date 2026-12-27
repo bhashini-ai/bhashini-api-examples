@@ -6,15 +6,16 @@ For live speech, skip to [microphone streaming](#transcribe-your-microphone).
 
 ## Transcribe a recording
 
-Start with the short [Kannada greeting](../../samples/audio/kannada.wav).
+Start with the [Kannada recording](../../samples/audio/kannada.wav).
 Direct upload needs only `requests`, not FFmpeg or a microphone.
 
 ```sh
 python python/stt/ASRClient.py samples/audio/kannada.wav --language Kannada --direct
 ```
 
-Look for `Transcription:` and the `text` field, for example **ನಮಸ್ಕಾರ**.
-These samples are synthetic; wording and punctuation may vary.
+Look for `Transcription:` and the recognized Kannada words in the `text` field.
+Direct upload sends the [original recording](../../samples/README.md#recordings)
+without changing its sample rate.
 [ASRClient.py](ASRClient.py) sends `file` and `language` as multipart
 fields to `/v1/asr`. Replace the path and spoken language for your own
 WAV or MP3. Quote paths containing spaces.
@@ -32,7 +33,7 @@ For the translated English greeting use `greeting-en.mp3` and `--language Englis
 
 ## Compress recordings before upload
 
-This optional path converts recordings to mono and encodes them as Ogg
+This optional path converts recordings to 16 kHz mono and encodes them as Ogg
 Opus locally. Install [FFmpeg](https://ffmpeg.org/download.html) with
 `libopus` support and put it on your PATH. Install the Python dependencies once:
 
