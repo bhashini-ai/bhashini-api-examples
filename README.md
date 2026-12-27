@@ -19,9 +19,11 @@ Use **REST** when you have the whole input and want one result. Use a
 | Read printed text from a PDF or JPEG | REST | [Optical character recognition (OCR)](python/ocr/ocr.py) |
 | Turn saved OCR results into a searchable PDF | REST | [Searchable text PDF](#create-a-searchable-pdf-from-ocr-results) |
 | Read a paragraph aloud and save one MP3 | REST | [Text to speech](python/tts/simple_tts.py) |
+| Type in one language and hear another | REST | [Translate and speak](#translate-text-and-save-the-speech) |
 | Transcribe a recording | REST | [Speech to text](python/stt/ASRClient.py) |
 | Transcribe several files concurrently | REST | [Async Python client](python/stt/ASRClientAsync.py) |
 | Receive audio before the entire text has been spoken | WebSocket | [Streaming text to speech](python/tts/websocket_tts.py) |
+| See a live transcript and its translation together | WebSocket | [Live microphone translation](#translate-as-you-speak) |
 | See words appear while I speak | WebSocket | [Browser demo](#try-live-dictation) or [Python microphone client](python/stt/MicrophoneStreamingClient.py) |
 
 **TTS** means text to speech. **STT** and **ASR** (automatic speech recognition)
@@ -192,6 +194,24 @@ To try your own sentence, change `text` near the bottom of the script.
 Choose a matching `lang` and `voice` if you change languages. Running it
 again replaces the previous MP3.
 
+## Translate text and save the speech
+
+Suppose you have a Kannada greeting and want an English recording. You can
+do both steps in one request:
+
+```bash
+python python/tts/translate_and_synthesize.py \
+  --text "ನಮಸ್ಕಾರ. ನೀವು ಹೇಗಿದ್ದೀರಿ?" --source Kannada --target English \
+  --voice Female1 --output greeting-en.mp3
+```
+
+Open `greeting-en.mp3` and listen for the greeting in English. Choose a new
+filename each time. The [example](python/tts/translate_and_synthesize.py)
+sends the original `language`, `translateToLanguage` and `voiceName` with the
+text to `/v1/synthesize`. Choose a voice available in both languages.
+The response contains audio, not the translated text. **Translation and
+speech synthesis are metered separately**, even though this is one request.
+
 ## Turn the MP3 back into text
 
 Send the file you just made to `POST https://tts.bhashini.ai/v1/asr`.
@@ -235,7 +255,26 @@ The client connects to `wss://tts.bhashini.ai/stream/tts` and sends a
 `Synthesize` message. It saves each binary audio message as `chunk_0.mp3`,
 `chunk_1.mp3` and so on. Play the files in numeric order. The `done` event
 means the server has finished sending audio. The example saves the chunks;
-it does not play them automatically.
+it does not play them automatically. Use an empty working directory for each
+run or move previous chunks first: numbering restarts at zero.
+
+For slower speech in WAV files, add `--speech-rate` and `--encoding`:
+
+```bash
+python python/tts/websocket_tts.py --text "Welcome to Bengaluru." \
+  --lang English --voice Female1 --encoding WAV --speech-rate 0.85
+```
+
+| Encoding | Saved files | When to use it |
+| --- | --- | --- |
+| `MP3` (default) | `chunk_0.mp3`, ... | Small files for listening |
+| `WAV` | `chunk_0.wav`, ... | Audio editors and players that need a file header |
+| `LINEAR16` | `chunk_0.pcm`, ... | Raw 16-bit samples for an audio pipeline that knows the voice's sample rate |
+
+The speech rate defaults to `1.0`. Try `1.25` for faster speech.
+Press **Ctrl+C** to request cancellation. The client sends `Stop` if still
+connected and keeps chunks it already saved. An error or an interrupted
+connection ends the run without automatically submitting another request.
 
 ## Try live dictation
 
@@ -261,7 +300,7 @@ Press **Ctrl+C** in the terminal to stop the local server.
 Install `websockets` and `pyaudio` with `python -m pip install websockets pyaudio`.
 PyAudio may also require PortAudio on your system. The
 [microphone example](python/stt/MicrophoneStreamingClient.py) expects Kannada;
-change `language` in the start message if you speak another language.
+add `--language Hindi` if you speak Hindi instead.
 
 ```bash
 python python/stt/MicrophoneStreamingClient.py
@@ -269,6 +308,32 @@ python python/stt/MicrophoneStreamingClient.py
 
 Speak into the microphone and watch the terminal for transcript messages.
 Press **Ctrl+C** to stop.
+
+### Translate as you speak
+
+To see both the original words and a translation, use the same microphone
+client with `--translate-to`:
+
+```bash
+python -m pip install websockets pyaudio
+python python/stt/MicrophoneStreamingClient.py --language Kannada --translate-to English
+```
+
+Say **ನಮಸ್ಕಾರ** and pause. An example of the terminal output:
+
+```text
+Kannada: ನಮಸ್ಕಾರ  |  English: Hello
+```
+
+The client sends `translateToLanguage` in the `start` message. Both
+`transcript` and `translatedTranscript` come back on the same connection.
+The current line updates as you speak. Pause to let it settle before
+pressing **Ctrl+C**. When output is redirected, only final transcript pairs
+are printed, not interim guesses.
+
+This example displays text; it does not speak the translation. Translation
+can use credits in addition to transcription. Omit `--translate-to` for
+dictation alone.
 
 ### How streaming works
 

@@ -48,6 +48,9 @@ class RestExampleTests(unittest.TestCase):
         self.document_command = [DOCUMENT, str(self.scan), "--source", "Auto", "--target", "Kannada",
                                  "--output", str(self.output_pdf)]
         self.pdf_command = [TEXT_PDF, str(self.xml), "--output", str(self.output_pdf)]
+        self.mp3 = self.scan.with_name("speech.mp3")
+        self.speech_command = ["tts/translate_and_synthesize.py", "--text", "ನಮಸ್ಕಾರ",
+                               "--source", "Kannada", "--target", "English", "--output", str(self.mp3)]
 
     def run_example(self, command, key=KEYS[0]):
         script, *args = command
@@ -178,6 +181,36 @@ class RestExampleTests(unittest.TestCase):
         self.assertEqual(self.output_pdf.read_bytes(), pdf)
         self.assertEqual(self.xml.read_bytes(), XML)
 
+    def test_translate_and_synthesize_is_one_request_and_saves_audio(self):
+        self.post.return_value = SimpleNamespace(status_code=200, content=b"ID3audio",
+                                                 headers={"Content-Type": "audio/mpeg"})
+        for key, voice in zip(KEYS, ("Female1", "Male1")):
+            args = [] if voice == "Female1" else ["--voice", voice]
+            self.run_example(self.speech_command + args, key)
+            request = self.check_request("synthesize", key)
+            self.assertEqual(request["json"], {"text": "ನಮಸ್ಕಾರ", "language": "Kannada",
+                                               "translateToLanguage": "English", "voiceName": voice})
+            self.assertEqual(self.mp3.read_bytes(), b"ID3audio")
+            self.mp3.unlink()
+
+    def test_translate_and_synthesize_checks_input_before_sending(self):
+        for args in (["--source", "English"], ["--target", "Auto"], ["--text", " "],
+                     ["--voice", " "], ["--output", "wrong.wav"]):
+            with self.assertRaises(SystemExit):
+                self.run_example(self.speech_command + args)
+        self.mp3.write_bytes(b"keep")
+        with self.assertRaisesRegex(SystemExit, "new .mp3"):
+            self.run_example(self.speech_command)
+        self.assertEqual(self.mp3.read_bytes(), b"keep")
+        self.post.assert_not_called()
+
+    def test_translate_and_synthesize_rejects_invalid_audio(self):
+        for mime, data in (("text/html", b"error"), ("audio/mpeg", b"")):
+            self.post.return_value = SimpleNamespace(status_code=200, content=data, headers={"Content-Type": mime})
+            with self.assertRaisesRegex(SystemExit, "Expected MP3"):
+                self.run_example(self.speech_command)
+            self.assertFalse(self.mp3.exists())
+
     def test_local_errors_prevent_billable_requests(self):
         for xml in (b"plain text", b"<document/>", b"<other><page/></other>"):
             self.xml.write_bytes(xml)
@@ -214,7 +247,8 @@ class RestExampleTests(unittest.TestCase):
             self.assertFalse(self.output_pdf.exists())
 
     def test_missing_key_rejected_before_upload_or_network(self):
-        for command in (TRANSLATE, TRANSLITERATE, [OCR, "missing.pdf"], BATCH, self.document_command, self.pdf_command):
+        for command in (TRANSLATE, TRANSLITERATE, [OCR, "missing.pdf"], BATCH,
+                        self.document_command, self.pdf_command, self.speech_command):
             for key in (None, "", "   "):
                 with self.assertRaisesRegex(SystemExit, "BHASHINI_API_KEY"):
                     self.run_example(command, key)
@@ -231,12 +265,14 @@ class RestExampleTests(unittest.TestCase):
         self.post.assert_not_called()
 
     def test_failures_are_not_retried_or_echoed(self):
-        for command in (TRANSLATE, TRANSLITERATE, [OCR, str(self.scan)], BATCH, self.document_command, self.pdf_command):
+        for command in (TRANSLATE, TRANSLITERATE, [OCR, str(self.scan)], BATCH,
+                        self.document_command, self.pdf_command, self.speech_command):
             for status in (302, 401, 503):
                 self.post.return_value = SimpleNamespace(status_code=status, content=KEYS[0].encode())
                 with self.assertRaisesRegex(SystemExit, f"HTTP {status}") as error:
                     self.run_example(command)
                 self.assertNotIn(KEYS[0], str(error.exception))
                 self.assertFalse(self.output_pdf.exists())
+                self.assertFalse(self.mp3.exists())
                 self.post.assert_called_once()
                 self.post.reset_mock()

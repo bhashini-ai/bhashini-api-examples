@@ -39,7 +39,7 @@ python python/stt/ASRClientAsync.py
 
 [MicrophoneStreamingClient.py](MicrophoneStreamingClient.py) streams microphone
 audio directly without FFmpeg. It defaults to Kannada. To switch languages,
-edit `language` in the start message. PyAudio may require PortAudio.
+add `--language Hindi`, for example. PyAudio may require PortAudio.
 
 ```bash
 python -m pip install websockets pyaudio
@@ -48,3 +48,14 @@ python python/stt/MicrophoneStreamingClient.py
 
 Speak a sentence and watch the terminal for transcription messages.
 Press **Ctrl+C** to stop.
+
+## See a translation alongside the transcript
+
+```bash
+python python/stt/MicrophoneStreamingClient.py --language Kannada --translate-to English
+```
+
+Speak in Kannada and pause. The microphone client displays the Kannada
+transcript and English translation together. Both come from the same
+WebSocket stream. Translation can use additional credits; omit
+`--translate-to` to transcribe only. See [example output](../../README.md#translate-as-you-speak).

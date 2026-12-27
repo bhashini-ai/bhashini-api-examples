@@ -32,6 +32,7 @@ class PythonKeyTests(unittest.TestCase):
         modules = {name: Mock() for name in (
             "requests", "httpx", "websockets", "soundfile", "librosa", "pyaudio"
         )}
+        modules["websockets.exceptions"] = Mock(WebSocketException=ConnectionError)
         modules["soundfile"].read.return_value = (Mock(ndim=1), 16000)
         modules["websockets"].connect.side_effect = ConnectionAttempt
         modules["requests"].post.return_value.headers = {}
