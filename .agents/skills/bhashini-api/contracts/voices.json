@@ -1,0 +1,514 @@
+{
+  "v1": {
+    "model": "TTS v1",
+    "styles": [
+      "Neutral"
+    ],
+    "byLanguage": {
+      "Bengali": [
+        "Female1",
+        "Male1",
+        "Male2"
+      ],
+      "English": [
+        "Female1",
+        "Female2",
+        "Female3",
+        "Male1",
+        "Male2",
+        "Male3"
+      ],
+      "Hindi": [
+        "Female1",
+        "Female2",
+        "Male1",
+        "Male2"
+      ],
+      "Kannada": [
+        "Female1",
+        "Female2",
+        "Male1"
+      ],
+      "Malayalam": [
+        "Female1",
+        "Male1"
+      ],
+      "Marathi": [
+        "Female1",
+        "Male1",
+        "Male2"
+      ],
+      "Tamil": [
+        "Female1",
+        "Male1"
+      ],
+      "Telugu": [
+        "Female1",
+        "Female2",
+        "Female3",
+        "Male1",
+        "Male2",
+        "Male3"
+      ]
+    }
+  },
+  "catalog": {
+    "models": [
+      "TTS v2",
+      "TTS v3"
+    ],
+    "voices": {
+      "en-hi-f2": {
+        "nativeLanguage": "English",
+        "styles": [
+          "Neutral",
+          "Conversational",
+          "Command"
+        ]
+      },
+      "en-hi-m1": {
+        "nativeLanguage": "English",
+        "styles": [
+          "Neutral",
+          "Book"
+        ]
+      },
+      "en-kn-f1": {
+        "nativeLanguage": "English",
+        "styles": [
+          "Neutral",
+          "Book"
+        ]
+      },
+      "en-kn-m1": {
+        "nativeLanguage": "English",
+        "styles": [
+          "Neutral",
+          "News",
+          "Book"
+        ]
+      },
+      "en-kn-m2": {
+        "nativeLanguage": "English",
+        "styles": [
+          "Neutral",
+          "News",
+          "Book"
+        ]
+      },
+      "en-kok-f1": {
+        "nativeLanguage": "English",
+        "styles": [
+          "Neutral",
+          "Book"
+        ]
+      },
+      "en-kok-f2": {
+        "nativeLanguage": "English",
+        "styles": [
+          "Neutral",
+          "Book"
+        ]
+      },
+      "en-kok-m1": {
+        "nativeLanguage": "English",
+        "styles": [
+          "Neutral",
+          "Book"
+        ]
+      },
+      "en-kok-m2": {
+        "nativeLanguage": "English",
+        "styles": [
+          "Neutral",
+          "Book"
+        ]
+      },
+      "en-ml-f1": {
+        "nativeLanguage": "English",
+        "styles": [
+          "Neutral",
+          "Book"
+        ]
+      },
+      "en-ml-m1": {
+        "nativeLanguage": "English",
+        "styles": [
+          "Neutral",
+          "Book"
+        ]
+      },
+      "en-ta-f1": {
+        "nativeLanguage": "English",
+        "styles": [
+          "Neutral",
+          "Book"
+        ]
+      },
+      "en-ta-m1": {
+        "nativeLanguage": "English",
+        "styles": [
+          "Neutral",
+          "Book"
+        ]
+      },
+      "en-te-f1": {
+        "nativeLanguage": "English",
+        "styles": [
+          "Neutral"
+        ]
+      },
+      "hi-f1": {
+        "nativeLanguage": "Hindi",
+        "styles": [
+          "Neutral",
+          "News",
+          "Conversational",
+          "Book",
+          "Command",
+          "Happy",
+          "Sad",
+          "Fear",
+          "Disgust",
+          "Anger",
+          "Surprise"
+        ]
+      },
+      "hi-f2": {
+        "nativeLanguage": "Hindi",
+        "styles": [
+          "Neutral",
+          "Book"
+        ]
+      },
+      "hi-f3": {
+        "nativeLanguage": "Hindi",
+        "styles": [
+          "Neutral",
+          "News"
+        ]
+      },
+      "hi-m1": {
+        "nativeLanguage": "Hindi",
+        "styles": [
+          "Neutral"
+        ]
+      },
+      "hi-m2": {
+        "nativeLanguage": "Hindi",
+        "styles": [
+          "Neutral",
+          "Conversational",
+          "Book"
+        ]
+      },
+      "hi-m3": {
+        "nativeLanguage": "Hindi",
+        "styles": [
+          "Conversational"
+        ]
+      },
+      "kn-f1": {
+        "nativeLanguage": "Kannada",
+        "styles": [
+          "Neutral",
+          "News",
+          "Conversational",
+          "Book",
+          "Command",
+          "Happy",
+          "Sad",
+          "Fear",
+          "Disgust",
+          "Anger",
+          "Surprise"
+        ]
+      },
+      "kn-m1": {
+        "nativeLanguage": "Kannada",
+        "styles": [
+          "Neutral",
+          "News",
+          "Conversational",
+          "Book",
+          "Command",
+          "Happy",
+          "Sad",
+          "Fear",
+          "Disgust",
+          "Anger",
+          "Surprise"
+        ]
+      },
+      "kn-f2": {
+        "nativeLanguage": "Kannada",
+        "styles": [
+          "Neutral",
+          "Conversational",
+          "Book",
+          "Command",
+          "Happy",
+          "Sad",
+          "Fear",
+          "Disgust",
+          "Anger",
+          "Surprise"
+        ]
+      },
+      "kn-f3": {
+        "nativeLanguage": "Kannada",
+        "styles": [
+          "Neutral",
+          "News",
+          "Book"
+        ]
+      },
+      "kn-f4": {
+        "nativeLanguage": "Kannada",
+        "styles": [
+          "Neutral"
+        ]
+      },
+      "kn-f5": {
+        "nativeLanguage": "Kannada",
+        "styles": [
+          "Neutral",
+          "Book"
+        ]
+      },
+      "kn-m2": {
+        "nativeLanguage": "Kannada",
+        "styles": [
+          "Neutral",
+          "Book"
+        ]
+      },
+      "kn-m3": {
+        "nativeLanguage": "Kannada",
+        "styles": [
+          "Neutral",
+          "News",
+          "Conversational",
+          "Book"
+        ]
+      },
+      "kn-m4": {
+        "nativeLanguage": "Kannada",
+        "styles": [
+          "Neutral",
+          "Conversational",
+          "Command",
+          "Happy",
+          "Sad",
+          "Fear",
+          "Disgust",
+          "Anger",
+          "Surprise"
+        ]
+      },
+      "kok-m1": {
+        "nativeLanguage": "Konkani",
+        "styles": [
+          "Neutral",
+          "News",
+          "Conversational",
+          "Book",
+          "Command",
+          "Happy",
+          "Sad",
+          "Fear",
+          "Disgust",
+          "Anger",
+          "Surprise"
+        ]
+      },
+      "ml-m1": {
+        "nativeLanguage": "Malayalam",
+        "styles": [
+          "Neutral",
+          "News",
+          "Conversational",
+          "Book",
+          "Command",
+          "Happy",
+          "Sad",
+          "Fear",
+          "Disgust",
+          "Anger",
+          "Surprise"
+        ]
+      },
+      "ml-f1": {
+        "nativeLanguage": "Malayalam",
+        "styles": [
+          "Neutral",
+          "News",
+          "Book",
+          "Command",
+          "Happy",
+          "Sad",
+          "Fear",
+          "Disgust",
+          "Anger",
+          "Surprise"
+        ]
+      },
+      "mr-f1": {
+        "nativeLanguage": "Marathi",
+        "styles": [
+          "Neutral",
+          "News",
+          "Conversational",
+          "Book",
+          "Command",
+          "Happy",
+          "Sad",
+          "Fear",
+          "Disgust",
+          "Anger",
+          "Surprise"
+        ]
+      },
+      "mr-m1": {
+        "nativeLanguage": "Marathi",
+        "styles": [
+          "Neutral",
+          "News",
+          "Conversational",
+          "Book",
+          "Command",
+          "Happy",
+          "Sad",
+          "Fear",
+          "Disgust",
+          "Anger",
+          "Surprise"
+        ]
+      },
+      "mr-f2": {
+        "nativeLanguage": "Marathi",
+        "styles": [
+          "Neutral",
+          "Book"
+        ]
+      },
+      "mr-f4": {
+        "nativeLanguage": "Marathi",
+        "styles": [
+          "Neutral",
+          "Book"
+        ]
+      },
+      "mr-m2": {
+        "nativeLanguage": "Marathi",
+        "styles": [
+          "Neutral",
+          "Book"
+        ]
+      },
+      "mr-f3": {
+        "nativeLanguage": "Marathi",
+        "styles": [
+          "Neutral"
+        ]
+      },
+      "mr-f5": {
+        "nativeLanguage": "Marathi",
+        "styles": [
+          "Neutral"
+        ]
+      },
+      "mr-f6": {
+        "nativeLanguage": "Marathi",
+        "styles": [
+          "Neutral"
+        ]
+      },
+      "mr-m5": {
+        "nativeLanguage": "Marathi",
+        "styles": [
+          "Neutral"
+        ]
+      },
+      "mr-m6": {
+        "nativeLanguage": "Marathi",
+        "styles": [
+          "Neutral"
+        ]
+      },
+      "mr-m3": {
+        "nativeLanguage": "Marathi",
+        "styles": [
+          "Neutral",
+          "News",
+          "Book"
+        ]
+      },
+      "mr-m4": {
+        "nativeLanguage": "Marathi",
+        "styles": [
+          "Neutral",
+          "News",
+          "Book"
+        ]
+      },
+      "sa-m1": {
+        "nativeLanguage": "Sanskrit",
+        "styles": [
+          "Neutral",
+          "News",
+          "Conversational",
+          "Book",
+          "Command",
+          "Happy",
+          "Sad",
+          "Fear",
+          "Disgust",
+          "Anger",
+          "Surprise"
+        ]
+      },
+      "tam-f1": {
+        "nativeLanguage": "Tamil",
+        "styles": [
+          "Neutral",
+          "Conversational"
+        ]
+      },
+      "tam-f2": {
+        "nativeLanguage": "Tamil",
+        "styles": [
+          "Neutral",
+          "Conversational"
+        ]
+      },
+      "tam-m1": {
+        "nativeLanguage": "Tamil",
+        "styles": [
+          "Neutral",
+          "Conversational"
+        ]
+      },
+      "tam-m2": {
+        "nativeLanguage": "Tamil",
+        "styles": [
+          "Neutral",
+          "Conversational"
+        ]
+      },
+      "tam-m3": {
+        "nativeLanguage": "Tamil",
+        "styles": [
+          "Neutral",
+          "Conversational"
+        ]
+      },
+      "tam-m5": {
+        "nativeLanguage": "Tamil",
+        "styles": [
+          "Neutral"
+        ]
+      }
+    }
+  }
+}

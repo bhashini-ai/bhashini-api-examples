@@ -1,0 +1,663 @@
+{
+  "asyncapi": "3.0.0",
+  "info": {
+    "title": "Bhashini.ai speech streams",
+    "version": "1.0.0",
+    "description": "Client perspective. Use exactly one apikey.<raw key> WebSocket subprotocol. This profile describes the 16 kHz PCM input used by the examples."
+  },
+  "servers": {
+    "production": {
+      "host": "tts.bhashini.ai",
+      "protocol": "wss",
+      "security": [
+        {
+          "$ref": "#/components/securitySchemes/ApiKey"
+        }
+      ]
+    }
+  },
+  "channels": {
+    "tts": {
+      "address": "/stream/tts",
+      "messages": {
+        "synthesize": {
+          "contentType": "application/json",
+          "payload": {
+            "type": "object",
+            "properties": {
+              "event": {
+                "type": "string",
+                "enum": [
+                  "Synthesize"
+                ]
+              },
+              "ttsInput": {
+                "$ref": "#/components/schemas/TextToSpeechInput"
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "event",
+              "ttsInput"
+            ]
+          },
+          "examples": [
+            {
+              "payload": {
+                "event": "Synthesize",
+                "ttsInput": {
+                  "text": "ನಾವು ದೂರದರ್ಶಕದ ಮೂಲಕ ಚಂದ್ರನನ್ನು ನೋಡಿದೆವು.",
+                  "language": "Kannada",
+                  "voiceName": "kn-f1",
+                  "ttsModelType": "TTS v3",
+                  "voiceStyle": "Neutral",
+                  "speechRate": 1
+                }
+              }
+            }
+          ]
+        },
+        "stop": {
+          "contentType": "application/json",
+          "payload": {
+            "type": "object",
+            "properties": {
+              "event": {
+                "type": "string",
+                "enum": [
+                  "Stop",
+                  "End"
+                ]
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "event"
+            ]
+          }
+        },
+        "audio": {
+          "contentType": "application/octet-stream",
+          "description": "Binary audio messages in the requested encoding, in playback order.",
+          "payload": {
+            "type": "string",
+            "format": "binary"
+          }
+        },
+        "done": {
+          "contentType": "application/json",
+          "payload": {
+            "type": "object",
+            "properties": {
+              "event": {
+                "type": "string",
+                "enum": [
+                  "done"
+                ]
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "event"
+            ]
+          }
+        },
+        "failure": {
+          "contentType": "application/json",
+          "payload": {
+            "type": "object",
+            "properties": {
+              "event": {
+                "type": "string",
+                "enum": [
+                  "error"
+                ]
+              },
+              "error": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true,
+            "required": [
+              "event",
+              "error"
+            ]
+          }
+        }
+      },
+      "bindings": {
+        "ws": {
+          "method": "GET",
+          "query": {
+            "type": "object",
+            "properties": {
+              "encoding": {
+                "type": "string",
+                "enum": [
+                  "LINEAR16",
+                  "MP3",
+                  "WAV"
+                ],
+                "default": "MP3"
+              },
+              "speechRate": {
+                "type": "number"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    "stt": {
+      "address": "/stt/stream",
+      "messages": {
+        "start": {
+          "contentType": "application/json",
+          "payload": {
+            "type": "object",
+            "properties": {
+              "event": {
+                "type": "string",
+                "enum": [
+                  "start"
+                ]
+              },
+              "inputEncoding": {
+                "$ref": "#/components/schemas/EncodingConfig"
+              },
+              "interimIntervalMs": {
+                "type": "integer"
+              },
+              "language": {
+                "$ref": "#/components/schemas/SourceLanguage"
+              },
+              "translateToLanguage": {
+                "$ref": "#/components/schemas/Language"
+              },
+              "transliterateToLanguage": {
+                "$ref": "#/components/schemas/Language"
+              },
+              "useVad": {
+                "type": "boolean"
+              },
+              "vadConfig": {
+                "$ref": "#/components/schemas/SpeechSegmentationConfig"
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "event",
+              "language"
+            ]
+          },
+          "examples": [
+            {
+              "payload": {
+                "event": "start",
+                "language": "Kannada",
+                "inputEncoding": {
+                  "encoding": "linear16",
+                  "samplingRate": 16000,
+                  "bitsPerSample": 16,
+                  "numChannels": 1,
+                  "isSigned": true,
+                  "isBigEndian": false
+                },
+                "useVad": false,
+                "translateToLanguage": "English"
+              }
+            }
+          ]
+        },
+        "audio": {
+          "contentType": "application/octet-stream",
+          "description": "Raw signed 16-bit little-endian mono PCM at 16000 Hz, without a WAV header.",
+          "payload": {
+            "type": "string",
+            "format": "binary"
+          }
+        },
+        "control": {
+          "contentType": "application/json",
+          "payload": {
+            "type": "object",
+            "properties": {
+              "event": {
+                "type": "string",
+                "enum": [
+                  "finalize",
+                  "stop"
+                ]
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "event"
+            ]
+          }
+        },
+        "transcript": {
+          "contentType": "application/json",
+          "payload": {
+            "type": "object",
+            "properties": {
+              "transcript": {
+                "type": "string"
+              },
+              "isFinal": {
+                "type": "boolean"
+              },
+              "translatedTranscript": {
+                "type": "string"
+              },
+              "transliteratedTranscript": {
+                "type": "string"
+              },
+              "language": {
+                "$ref": "#/components/schemas/SourceLanguage"
+              },
+              "languageConfidence": {
+                "type": "number"
+              },
+              "model": {
+                "$ref": "#/components/schemas/AsrModelType"
+              },
+              "transcriptionMode": {
+                "$ref": "#/components/schemas/AsrTranscriptionMode"
+              }
+            },
+            "additionalProperties": true,
+            "required": [
+              "transcript",
+              "isFinal"
+            ]
+          }
+        },
+        "speech": {
+          "contentType": "application/json",
+          "payload": {
+            "type": "object",
+            "properties": {
+              "event": {
+                "type": "string",
+                "enum": [
+                  "speech_start",
+                  "speech_pause",
+                  "speech_resume",
+                  "speech_end",
+                  "inactivity_timeout"
+                ]
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "event"
+            ]
+          }
+        },
+        "detected": {
+          "contentType": "application/json",
+          "payload": {
+            "type": "object",
+            "properties": {
+              "event": {
+                "type": "string",
+                "enum": [
+                  "language_detected"
+                ]
+              },
+              "language": {
+                "$ref": "#/components/schemas/Language"
+              },
+              "languageConfidence": {
+                "type": "number"
+              }
+            },
+            "additionalProperties": true,
+            "required": [
+              "event",
+              "language"
+            ]
+          }
+        },
+        "undetected": {
+          "contentType": "application/json",
+          "payload": {
+            "type": "object",
+            "properties": {
+              "event": {
+                "type": "string",
+                "enum": [
+                  "language_detection_failed"
+                ]
+              },
+              "message": {
+                "type": "string"
+              },
+              "isFinal": {
+                "type": "boolean"
+              }
+            },
+            "additionalProperties": true,
+            "required": [
+              "event"
+            ]
+          }
+        },
+        "failure": {
+          "contentType": "application/json",
+          "payload": {
+            "type": "object",
+            "properties": {
+              "error": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true,
+            "required": [
+              "error"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "operations": {
+    "sendTTS": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/tts"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/tts/messages/synthesize"
+        },
+        {
+          "$ref": "#/channels/tts/messages/stop"
+        }
+      ]
+    },
+    "receiveTTS": {
+      "action": "receive",
+      "channel": {
+        "$ref": "#/channels/tts"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/tts/messages/audio"
+        },
+        {
+          "$ref": "#/channels/tts/messages/done"
+        },
+        {
+          "$ref": "#/channels/tts/messages/failure"
+        }
+      ]
+    },
+    "sendSTT": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/stt"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/stt/messages/start"
+        },
+        {
+          "$ref": "#/channels/stt/messages/audio"
+        },
+        {
+          "$ref": "#/channels/stt/messages/control"
+        }
+      ]
+    },
+    "receiveSTT": {
+      "action": "receive",
+      "channel": {
+        "$ref": "#/channels/stt"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/stt/messages/transcript"
+        },
+        {
+          "$ref": "#/channels/stt/messages/speech"
+        },
+        {
+          "$ref": "#/channels/stt/messages/detected"
+        },
+        {
+          "$ref": "#/channels/stt/messages/undetected"
+        },
+        {
+          "$ref": "#/channels/stt/messages/failure"
+        }
+      ]
+    }
+  },
+  "components": {
+    "schemas": {
+      "Language": {
+        "type": "string",
+        "enum": [
+          "Assamese",
+          "Bengali",
+          "Bhojpuri",
+          "Bodo",
+          "Chhattisgarhi",
+          "Dogri",
+          "English",
+          "Gujarati",
+          "Hindi",
+          "Kannada",
+          "Kashmiri",
+          "Kashmiri_Arabic",
+          "Konkani",
+          "Magahi",
+          "Maithili",
+          "Malayalam",
+          "Manipuri",
+          "Manipuri_Bengali",
+          "Marathi",
+          "Nepali",
+          "Odia",
+          "Punjabi",
+          "Sanskrit",
+          "Santali",
+          "Sindhi",
+          "Sindhi_Arabic",
+          "Tamil",
+          "Telugu",
+          "Urdu"
+        ]
+      },
+      "SourceLanguage": {
+        "type": "string",
+        "enum": [
+          "Assamese",
+          "Bengali",
+          "Bhojpuri",
+          "Bodo",
+          "Chhattisgarhi",
+          "Dogri",
+          "English",
+          "Gujarati",
+          "Hindi",
+          "Kannada",
+          "Kashmiri",
+          "Kashmiri_Arabic",
+          "Konkani",
+          "Magahi",
+          "Maithili",
+          "Malayalam",
+          "Manipuri",
+          "Manipuri_Bengali",
+          "Marathi",
+          "Nepali",
+          "Odia",
+          "Punjabi",
+          "Sanskrit",
+          "Santali",
+          "Sindhi",
+          "Sindhi_Arabic",
+          "Tamil",
+          "Telugu",
+          "Urdu",
+          "Auto"
+        ]
+      },
+      "AsrModelType": {
+        "type": "string",
+        "enum": [
+          "v1"
+        ],
+        "default": "v1"
+      },
+      "AsrTranscriptionMode": {
+        "type": "string",
+        "enum": [
+          "Native"
+        ],
+        "default": "Native"
+      },
+      "TtsModelType": {
+        "type": "string",
+        "enum": [
+          "TTS v1",
+          "TTS v2",
+          "TTS v3"
+        ]
+      },
+      "VoiceStyle": {
+        "type": "string",
+        "enum": [
+          "Anger",
+          "Book",
+          "Command",
+          "Conversational",
+          "Disgust",
+          "Fear",
+          "Happy",
+          "Neutral",
+          "News",
+          "Sad",
+          "Surprise"
+        ],
+        "default": "Neutral"
+      },
+      "TextToSpeechInput": {
+        "type": "object",
+        "properties": {
+          "generatedAudioDuration": {
+            "type": "number",
+            "description": "Desired duration in seconds."
+          },
+          "language": {
+            "$ref": "#/components/schemas/Language"
+          },
+          "speechRate": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "translateToLanguage": {
+            "$ref": "#/components/schemas/Language"
+          },
+          "ttsModelType": {
+            "$ref": "#/components/schemas/TtsModelType"
+          },
+          "voiceName": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "voiceStyle": {
+            "$ref": "#/components/schemas/VoiceStyle"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "text",
+          "language",
+          "voiceName"
+        ]
+      },
+      "EncodingConfig": {
+        "type": "object",
+        "properties": {
+          "bitsPerSample": {
+            "const": 16
+          },
+          "encoding": {
+            "const": "linear16"
+          },
+          "isBigEndian": {
+            "const": false
+          },
+          "isSigned": {
+            "const": true
+          },
+          "numChannels": {
+            "const": 1
+          },
+          "samplingRate": {
+            "const": 16000
+          }
+        },
+        "additionalProperties": false
+      },
+      "SpeechSegmentationConfig": {
+        "type": "object",
+        "properties": {
+          "endMs": {
+            "type": "integer"
+          },
+          "expMovingAverageAlpha": {
+            "type": "number"
+          },
+          "frameDurationMs": {
+            "type": "integer"
+          },
+          "maxUtteranceMs": {
+            "type": "integer"
+          },
+          "pContinue": {
+            "type": "number"
+          },
+          "pSilent": {
+            "type": "number"
+          },
+          "pStart": {
+            "type": "number"
+          },
+          "pauseMs": {
+            "type": "integer"
+          },
+          "prerollMs": {
+            "type": "integer"
+          },
+          "startConfirmMs": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "securitySchemes": {
+      "ApiKey": {
+        "type": "httpApiKey",
+        "in": "header",
+        "name": "Sec-WebSocket-Protocol",
+        "description": "Offer apikey.<raw key> as a subprotocol, not a URL parameter."
+      }
+    }
+  }
+}

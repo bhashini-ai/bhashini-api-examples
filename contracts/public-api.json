@@ -1,0 +1,317 @@
+{
+  "enums": {
+    "AsrModelType": [
+      "v1"
+    ],
+    "AsrTranscriptionMode": [
+      "Native"
+    ],
+    "Script": [
+      "Bengali",
+      "Devanagari",
+      "English",
+      "Gujarati",
+      "Gurmukhi",
+      "Kannada",
+      "Malayalam",
+      "Meitei",
+      "Odia",
+      "OlChiki",
+      "Tamil",
+      "Telugu",
+      "Urdu"
+    ],
+    "SttWebSocketEvent": [
+      "finalize",
+      "start",
+      "stop"
+    ],
+    "TtsChunkEncoding": [
+      "LINEAR16",
+      "MP3",
+      "WAV"
+    ],
+    "TtsModelType": [
+      "TTS v1",
+      "TTS v2",
+      "TTS v3"
+    ],
+    "TtsWebSocketEvent": [
+      "End",
+      "Stop",
+      "Synthesize"
+    ],
+    "VoiceStyle": [
+      "Anger",
+      "Book",
+      "Command",
+      "Conversational",
+      "Custom",
+      "Disgust",
+      "Fear",
+      "Happy",
+      "Neutral",
+      "News",
+      "Sad",
+      "Surprise"
+    ]
+  },
+  "fields": {
+    "EncodingConfig": {
+      "bitsPerSample": "int",
+      "encoding": "String",
+      "isBigEndian": "boolean",
+      "isSigned": "boolean",
+      "numChannels": "int",
+      "samplingRate": "int"
+    },
+    "NormalizeInput": {
+      "language": "Language",
+      "text": "String"
+    },
+    "SpeechSegmentationConfig": {
+      "endMs": "long",
+      "expMovingAverageAlpha": "float",
+      "frameDurationMs": "long",
+      "maxUtteranceMs": "long",
+      "pContinue": "float",
+      "pSilent": "float",
+      "pStart": "float",
+      "pauseMs": "long",
+      "prerollMs": "long",
+      "startConfirmMs": "long"
+    },
+    "SttWebSocketConfig": {
+      "event": "SttWebSocketEvent",
+      "inputEncoding": "EncodingConfig",
+      "interimIntervalMs": "Long",
+      "language": "Language",
+      "translateToLanguage": "Language",
+      "transliterateToLanguage": "Language",
+      "useVad": "Boolean",
+      "vadConfig": "SpeechSegmentationConfig"
+    },
+    "TextToSpeechInput": {
+      "generatedAudioDuration": "Float",
+      "language": "Language",
+      "speechRate": "Float",
+      "text": "String",
+      "translateToLanguage": "Language",
+      "ttsModelType": "TtsModelType",
+      "voiceName": "String",
+      "voiceStyle": "VoiceStyle"
+    },
+    "TranslateInput": {
+      "inputLanguage": "Language",
+      "inputText": "String",
+      "outputLanguage": "Language"
+    },
+    "TranslateResponse": {
+      "detectedInputLanguages": "List",
+      "translatedSentences": "List"
+    },
+    "TransliterateInput": {
+      "inputLanguage": "Language",
+      "inputScript": "Script",
+      "inputText": "String",
+      "outputScript": "Script"
+    },
+    "TtsWebSocketMessage": {
+      "event": "TtsWebSocketEvent",
+      "ttsInput": "TextToSpeechInput"
+    }
+  },
+  "languages": {
+    "Assamese": "Bengali",
+    "Bengali": "Bengali",
+    "Bhojpuri": "Devanagari",
+    "Bodo": "Devanagari",
+    "Chhattisgarhi": "Devanagari",
+    "Dogri": "Devanagari",
+    "English": "English",
+    "Gujarati": "Gujarati",
+    "Hindi": "Devanagari",
+    "Kannada": "Kannada",
+    "Kashmiri": "Devanagari",
+    "Kashmiri_Arabic": "Urdu",
+    "Konkani": "Devanagari",
+    "Magahi": "Devanagari",
+    "Maithili": "Devanagari",
+    "Malayalam": "Malayalam",
+    "Manipuri": "Meitei",
+    "Manipuri_Bengali": "Bengali",
+    "Marathi": "Devanagari",
+    "Nepali": "Devanagari",
+    "Odia": "Odia",
+    "Punjabi": "Gurmukhi",
+    "Sanskrit": "Devanagari",
+    "Santali": "OlChiki",
+    "Sindhi": "Devanagari",
+    "Sindhi_Arabic": "Urdu",
+    "Tamil": "Tamil",
+    "Telugu": "Telugu",
+    "Urdu": "Urdu"
+  },
+  "rest": {
+    "/v1/asr": {
+      "body": "",
+      "consumes": [
+        "multipart/form-data"
+      ],
+      "form": {
+        "file": "EntityPart",
+        "language": "Language"
+      },
+      "idempotencyKey": true,
+      "produces": [
+        "application/json"
+      ]
+    },
+    "/v1/normalize": {
+      "body": "NormalizeInput",
+      "consumes": [
+        "application/json"
+      ],
+      "form": {},
+      "idempotencyKey": false,
+      "produces": [
+        "text/plain"
+      ]
+    },
+    "/v1/ocr": {
+      "body": "",
+      "consumes": [
+        "multipart/form-data"
+      ],
+      "form": {
+        "file": "EntityPart"
+      },
+      "idempotencyKey": true,
+      "produces": [
+        "application/xml"
+      ]
+    },
+    "/v1/ocr/text-pdf": {
+      "body": "String",
+      "consumes": [
+        "application/xml",
+        "text/plain"
+      ],
+      "form": {},
+      "idempotencyKey": false,
+      "produces": [
+        "application/pdf"
+      ]
+    },
+    "/v1/synthesize": {
+      "body": "TextToSpeechInput",
+      "consumes": [
+        "application/json"
+      ],
+      "form": {},
+      "idempotencyKey": true,
+      "produces": [
+        "audio/mpeg"
+      ]
+    },
+    "/v1/translate": {
+      "body": "TranslateInput",
+      "consumes": [
+        "application/json"
+      ],
+      "form": {},
+      "idempotencyKey": true,
+      "produces": [
+        "text/plain"
+      ]
+    },
+    "/v1/translate/batch": {
+      "body": "TranslateInput[]",
+      "consumes": [
+        "application/json"
+      ],
+      "form": {},
+      "idempotencyKey": true,
+      "produces": [
+        "application/json"
+      ]
+    },
+    "/v1/translate/document": {
+      "body": "",
+      "consumes": [
+        "multipart/form-data"
+      ],
+      "form": {
+        "file": "EntityPart",
+        "inputLanguage": "Language",
+        "outputLanguage": "Language"
+      },
+      "idempotencyKey": true,
+      "produces": [
+        "application/octet-stream"
+      ]
+    },
+    "/v1/transliterate": {
+      "body": "TransliterateInput",
+      "consumes": [
+        "application/json"
+      ],
+      "form": {},
+      "idempotencyKey": true,
+      "produces": [
+        "text/plain"
+      ]
+    }
+  },
+  "streams": {
+    "stt": "/stt/stream",
+    "tts": "/stream/tts"
+  },
+  "v1Voices": {
+    "Bengali": [
+      "Female1",
+      "Male1",
+      "Male2"
+    ],
+    "English": [
+      "Female1",
+      "Female2",
+      "Female3",
+      "Male1",
+      "Male2",
+      "Male3"
+    ],
+    "Hindi": [
+      "Female1",
+      "Female2",
+      "Male1",
+      "Male2"
+    ],
+    "Kannada": [
+      "Female1",
+      "Female2",
+      "Male1"
+    ],
+    "Malayalam": [
+      "Female1",
+      "Male1"
+    ],
+    "Marathi": [
+      "Female1",
+      "Male1",
+      "Male2"
+    ],
+    "Tamil": [
+      "Female1",
+      "Male1"
+    ],
+    "Telugu": [
+      "Female1",
+      "Female2",
+      "Female3",
+      "Male1",
+      "Male2",
+      "Male3"
+    ]
+  }
+}

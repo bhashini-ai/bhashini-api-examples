@@ -1,0 +1,25 @@
+# Bhashini.ai public APIs
+
+> REST and WebSocket examples for multilingual applications. Use BHASHINI_API_KEY on the backend only. Test offline; live operations can use credits.
+
+## Integration
+- [Start here](https://raw.githubusercontent.com/bhashini-ai/bhashini-api-examples/main/.agents/skills/bhashini-api/SKILL.md)
+- [Developer quickstart](https://raw.githubusercontent.com/bhashini-ai/bhashini-api-examples/main/README.md)
+- [Commands, languages and voices](https://raw.githubusercontent.com/bhashini-ai/bhashini-api-examples/main/REFERENCE.md)
+- [Offline checks](https://raw.githubusercontent.com/bhashini-ai/bhashini-api-examples/main/tests/README.md)
+
+## Machine-readable contracts
+- [OpenAPI REST](https://raw.githubusercontent.com/bhashini-ai/bhashini-api-examples/main/.agents/skills/bhashini-api/contracts/openapi.json)
+- [AsyncAPI WebSockets](https://raw.githubusercontent.com/bhashini-ai/bhashini-api-examples/main/.agents/skills/bhashini-api/contracts/asyncapi.json)
+- [Languages and scripts](https://raw.githubusercontent.com/bhashini-ai/bhashini-api-examples/main/.agents/skills/bhashini-api/contracts/languages.json)
+- [Voices and styles](https://raw.githubusercontent.com/bhashini-ai/bhashini-api-examples/main/.agents/skills/bhashini-api/contracts/voices.json)
+
+## Examples
+- [Python](https://raw.githubusercontent.com/bhashini-ai/bhashini-api-examples/main/python/README.md)
+- [Node.js](https://raw.githubusercontent.com/bhashini-ai/bhashini-api-examples/main/nodejs/README.md)
+- [Java](https://raw.githubusercontent.com/bhashini-ai/bhashini-api-examples/main/java/README.md)
+- [.NET](https://raw.githubusercontent.com/bhashini-ai/bhashini-api-examples/main/dotnet/README.md)
+- [PHP REST](https://raw.githubusercontent.com/bhashini-ai/bhashini-api-examples/main/php/README.md)
+- [Go](https://raw.githubusercontent.com/bhashini-ai/bhashini-api-examples/main/go/README.md)
+- [cURL](https://raw.githubusercontent.com/bhashini-ai/bhashini-api-examples/main/curl/README.md)
+- [Postman](https://raw.githubusercontent.com/bhashini-ai/bhashini-api-examples/main/postman/README.md)

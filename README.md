@@ -20,7 +20,47 @@ transcripts and translations or stream synthesized audio as it is generated.
 | [Postman](postman/README.md) | Import the REST collection and set a local key |
 | [Browser dictation](web-app/README.md) | Local web server and a microphone |
 
-[Choose a task](#choose-a-task) · [Returning to the examples](#returning-to-the-examples) · [Troubleshooting](#troubleshooting)
+[Use Codex or another coding agent](#use-a-coding-agent) · [Choose a task](#choose-a-task) · [Troubleshooting](#troubleshooting)
+
+## Use a coding agent
+
+Start in **your application repository** and ask your coding agent to
+integrate Bhashini.ai APIs using the [integration guide](.agents/skills/bhashini-api/SKILL.md).
+
+You need a [Bhashini.ai API key](#1-get-an-api-key) to make live API calls.
+Store it in the `BHASHINI_API_KEY` environment variable on your backend.
+Never include your API key in prompts or source code.
+
+For a one-off task, try this prompt:
+
+```text
+Follow https://github.com/bhashini-ai/bhashini-api-examples/blob/main/.agents/skills/bhashini-api/SKILL.md
+Add live Kannada captions with English translation to my application.
+Use the existing backend stack and BHASHINI_API_KEY. Keep the key off the client.
+Test with a mock WebSocket, including interim results, cancellation and failures.
+Do not call the live API or use customer recordings.
+```
+
+**For repeated use with Codex**, review the [skill folder](.agents/skills/bhashini-api/)
+and ask Codex to install it:
+
+```text
+$skill-installer Install the bhashini-api skill from https://github.com/bhashini-ai/bhashini-api-examples/tree/main/.agents/skills/bhashini-api
+```
+
+Alternatively, copy that entire folder from a reviewed revision into
+`.agents/skills/bhashini-api/` in your own repository for your team. Use
+one installation method. Refresh the copy when adopting newer API contracts.
+Then ask, for example:
+
+```text
+$bhashini-api Add TTS v3 Kannada speech synthesis to my backend.
+Return an MP3 and add offline tests. Do not send a live request.
+```
+
+The skill includes [REST and WebSocket contracts, catalogs and a local validator](contracts/README.md).
+Other agents can start with [llms.txt](llms.txt). When you're ready to make
+a live request, follow the steps below.
 
 ## Get started
 

@@ -36,6 +36,11 @@ no replay. PHP runs all nine REST tasks. Go runs the REST and WebSocket
 suites, including Ctrl+C cancellation. Postman is checked as a collection,
 not launched.
 
+The Python suite also validates the [agent skill and public contracts](../contracts/README.md)
+without installing the skill or loading a real API key. CI separately installs
+the spec parsers and runs `node tests/check-specs.cjs` offline. To repeat the
+parser check, use the pinned setup in the [workflow](../.github/workflows/examples.yml).
+
 ## Python examples
 
 For just the Python unit tests, sample, Postman and documentation checks,

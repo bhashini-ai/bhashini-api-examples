@@ -1,0 +1,917 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Bhashini.ai public REST API",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "https://tts.bhashini.ai"
+    }
+  ],
+  "security": [
+    {
+      "ApiKey": []
+    }
+  ],
+  "paths": {
+    "/v1/asr": {
+      "post": {
+        "summary": "Transcribe uploaded audio",
+        "operationId": "asr",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  },
+                  "language": {
+                    "$ref": "#/components/schemas/SourceLanguage"
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "file",
+                  "language"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Transcript"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Authentication failed"
+          },
+          "default": {
+            "description": "Unexpected failure; do not assume a JSON response or replay automatically."
+          },
+          "402": {
+            "description": "Billing rejected"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "503": {
+            "description": "Temporarily unavailable"
+          }
+        },
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            },
+            "description": "Unique billing operation key. Not a response replay guarantee."
+          }
+        ]
+      }
+    },
+    "/v1/normalize": {
+      "post": {
+        "summary": "Expand numbers and abbreviations",
+        "operationId": "normalize",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NormalizeInput"
+              },
+              "example": {
+                "language": "English",
+                "text": "The trip took 12 hours."
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Authentication failed"
+          },
+          "default": {
+            "description": "Unexpected failure; do not assume a JSON response or replay automatically."
+          }
+        }
+      }
+    },
+    "/v1/ocr": {
+      "post": {
+        "summary": "Read a scanned image or PDF",
+        "operationId": "ocr",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "file"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/xml": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Authentication failed"
+          },
+          "default": {
+            "description": "Unexpected failure; do not assume a JSON response or replay automatically."
+          },
+          "402": {
+            "description": "Billing rejected"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "503": {
+            "description": "Temporarily unavailable"
+          }
+        },
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            },
+            "description": "Unique billing operation key. Not a response replay guarantee."
+          }
+        ]
+      }
+    },
+    "/v1/ocr/text-pdf": {
+      "post": {
+        "summary": "Convert saved OCR XML into a searchable PDF",
+        "operationId": "ocr_text_pdf",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/xml": {
+              "schema": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              }
+            },
+            "text/plain": {
+              "schema": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Authentication failed"
+          },
+          "default": {
+            "description": "Unexpected failure; do not assume a JSON response or replay automatically."
+          }
+        }
+      }
+    },
+    "/v1/synthesize": {
+      "post": {
+        "summary": "Speak text, optionally translating it first",
+        "operationId": "synthesize",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TextToSpeechInput"
+              },
+              "example": {
+                "text": "ನಾವು ದೂರದರ್ಶಕದ ಮೂಲಕ ಚಂದ್ರನನ್ನು ನೋಡಿದೆವು.",
+                "language": "Kannada",
+                "voiceName": "kn-f1",
+                "ttsModelType": "TTS v3",
+                "voiceStyle": "Neutral",
+                "speechRate": 1
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "audio/mpeg": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Authentication failed"
+          },
+          "default": {
+            "description": "Unexpected failure; do not assume a JSON response or replay automatically."
+          },
+          "402": {
+            "description": "Billing rejected"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "503": {
+            "description": "Temporarily unavailable"
+          }
+        },
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            },
+            "description": "Unique billing operation key. Not a response replay guarantee."
+          }
+        ]
+      }
+    },
+    "/v1/translate": {
+      "post": {
+        "summary": "Translate text",
+        "operationId": "translate",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TranslateInput"
+              },
+              "example": {
+                "inputText": "Chandrayaan-3 is the third mission in the Chandrayaan programme, a series of lunar-exploration missions developed by ISRO.",
+                "inputLanguage": "English",
+                "outputLanguage": "Hindi"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Authentication failed"
+          },
+          "default": {
+            "description": "Unexpected failure; do not assume a JSON response or replay automatically."
+          },
+          "402": {
+            "description": "Billing rejected"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "503": {
+            "description": "Temporarily unavailable"
+          }
+        },
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            },
+            "description": "Unique billing operation key. Not a response replay guarantee."
+          }
+        ]
+      }
+    },
+    "/v1/translate/batch": {
+      "post": {
+        "summary": "Translate an ordered array of texts",
+        "operationId": "translate_batch",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "$ref": "#/components/schemas/TranslateInput"
+                }
+              },
+              "example": [
+                {
+                  "inputText": "We watched the launch of Chandrayaan-3 at school.",
+                  "inputLanguage": "English",
+                  "outputLanguage": "Hindi"
+                },
+                {
+                  "inputText": "We saw the Moon through a telescope.",
+                  "inputLanguage": "English",
+                  "outputLanguage": "Hindi"
+                }
+              ]
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TranslateResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Authentication failed"
+          },
+          "default": {
+            "description": "Unexpected failure; do not assume a JSON response or replay automatically."
+          },
+          "402": {
+            "description": "Billing rejected"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "503": {
+            "description": "Temporarily unavailable"
+          }
+        },
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            },
+            "description": "Unique billing operation key. Not a response replay guarantee."
+          }
+        ]
+      }
+    },
+    "/v1/translate/document": {
+      "post": {
+        "summary": "Translate an HTML, DOC, DOCX or PDF file",
+        "operationId": "translate_document",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  },
+                  "inputLanguage": {
+                    "$ref": "#/components/schemas/SourceLanguage"
+                  },
+                  "outputLanguage": {
+                    "$ref": "#/components/schemas/Language"
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "file",
+                  "inputLanguage",
+                  "outputLanguage"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "text/html": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "application/msword": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "application/vnd.openxmlformats-officedocument.wordprocessingml.document": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Authentication failed"
+          },
+          "default": {
+            "description": "Unexpected failure; do not assume a JSON response or replay automatically."
+          },
+          "402": {
+            "description": "Billing rejected"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "503": {
+            "description": "Temporarily unavailable"
+          }
+        },
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            },
+            "description": "Unique billing operation key. Not a response replay guarantee."
+          }
+        ]
+      }
+    },
+    "/v1/transliterate": {
+      "post": {
+        "summary": "Change writing system",
+        "operationId": "transliterate",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TransliterateInput"
+              },
+              "example": {
+                "inputText": "हमने दूरबीन से चाँद देखा।",
+                "inputScript": "Devanagari",
+                "outputScript": "Kannada"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Authentication failed"
+          },
+          "default": {
+            "description": "Unexpected failure; do not assume a JSON response or replay automatically."
+          },
+          "402": {
+            "description": "Billing rejected"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "503": {
+            "description": "Temporarily unavailable"
+          }
+        },
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            },
+            "description": "Unique billing operation key. Not a response replay guarantee."
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Language": {
+        "type": "string",
+        "enum": [
+          "Assamese",
+          "Bengali",
+          "Bhojpuri",
+          "Bodo",
+          "Chhattisgarhi",
+          "Dogri",
+          "English",
+          "Gujarati",
+          "Hindi",
+          "Kannada",
+          "Kashmiri",
+          "Kashmiri_Arabic",
+          "Konkani",
+          "Magahi",
+          "Maithili",
+          "Malayalam",
+          "Manipuri",
+          "Manipuri_Bengali",
+          "Marathi",
+          "Nepali",
+          "Odia",
+          "Punjabi",
+          "Sanskrit",
+          "Santali",
+          "Sindhi",
+          "Sindhi_Arabic",
+          "Tamil",
+          "Telugu",
+          "Urdu"
+        ]
+      },
+      "SourceLanguage": {
+        "type": "string",
+        "enum": [
+          "Assamese",
+          "Bengali",
+          "Bhojpuri",
+          "Bodo",
+          "Chhattisgarhi",
+          "Dogri",
+          "English",
+          "Gujarati",
+          "Hindi",
+          "Kannada",
+          "Kashmiri",
+          "Kashmiri_Arabic",
+          "Konkani",
+          "Magahi",
+          "Maithili",
+          "Malayalam",
+          "Manipuri",
+          "Manipuri_Bengali",
+          "Marathi",
+          "Nepali",
+          "Odia",
+          "Punjabi",
+          "Sanskrit",
+          "Santali",
+          "Sindhi",
+          "Sindhi_Arabic",
+          "Tamil",
+          "Telugu",
+          "Urdu",
+          "Auto"
+        ]
+      },
+      "AsrModelType": {
+        "type": "string",
+        "enum": [
+          "v1"
+        ],
+        "default": "v1"
+      },
+      "AsrTranscriptionMode": {
+        "type": "string",
+        "enum": [
+          "Native"
+        ],
+        "default": "Native"
+      },
+      "TtsModelType": {
+        "type": "string",
+        "enum": [
+          "TTS v1",
+          "TTS v2",
+          "TTS v3"
+        ]
+      },
+      "VoiceStyle": {
+        "type": "string",
+        "enum": [
+          "Anger",
+          "Book",
+          "Command",
+          "Conversational",
+          "Disgust",
+          "Fear",
+          "Happy",
+          "Neutral",
+          "News",
+          "Sad",
+          "Surprise"
+        ],
+        "default": "Neutral"
+      },
+      "TextToSpeechInput": {
+        "type": "object",
+        "properties": {
+          "generatedAudioDuration": {
+            "type": "number",
+            "description": "Desired duration in seconds."
+          },
+          "language": {
+            "$ref": "#/components/schemas/Language"
+          },
+          "speechRate": {
+            "type": "number",
+            "minimum": 0,
+            "exclusiveMinimum": true
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "translateToLanguage": {
+            "$ref": "#/components/schemas/Language"
+          },
+          "ttsModelType": {
+            "$ref": "#/components/schemas/TtsModelType"
+          },
+          "voiceName": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "voiceStyle": {
+            "$ref": "#/components/schemas/VoiceStyle"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "text",
+          "language",
+          "voiceName"
+        ]
+      },
+      "Script": {
+        "type": "string",
+        "enum": [
+          "Bengali",
+          "Devanagari",
+          "English",
+          "Gujarati",
+          "Gurmukhi",
+          "Kannada",
+          "Malayalam",
+          "Meitei",
+          "Odia",
+          "OlChiki",
+          "Tamil",
+          "Telugu",
+          "Urdu"
+        ]
+      },
+      "TranslateInput": {
+        "type": "object",
+        "properties": {
+          "inputLanguage": {
+            "$ref": "#/components/schemas/SourceLanguage"
+          },
+          "inputText": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "outputLanguage": {
+            "$ref": "#/components/schemas/Language"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "inputText",
+          "inputLanguage",
+          "outputLanguage"
+        ]
+      },
+      "NormalizeInput": {
+        "type": "object",
+        "properties": {
+          "language": {
+            "$ref": "#/components/schemas/Language"
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "text",
+          "language"
+        ]
+      },
+      "TransliterateInput": {
+        "type": "object",
+        "properties": {
+          "inputLanguage": {
+            "$ref": "#/components/schemas/Language"
+          },
+          "inputScript": {
+            "$ref": "#/components/schemas/Script"
+          },
+          "inputText": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "outputScript": {
+            "$ref": "#/components/schemas/Script"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "inputText",
+          "outputScript"
+        ],
+        "anyOf": [
+          {
+            "required": [
+              "inputScript"
+            ]
+          },
+          {
+            "required": [
+              "inputLanguage"
+            ]
+          }
+        ]
+      },
+      "TranslateResponse": {
+        "type": "object",
+        "properties": {
+          "translatedSentences": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "In input order. An empty entry can indicate a failed item."
+          },
+          "detectedInputLanguages": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "nullable": true
+            }
+          }
+        },
+        "additionalProperties": true,
+        "required": [
+          "translatedSentences"
+        ]
+      },
+      "Transcript": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "language": {
+            "$ref": "#/components/schemas/SourceLanguage"
+          },
+          "languageConfidence": {
+            "type": "number"
+          },
+          "model": {
+            "$ref": "#/components/schemas/AsrModelType"
+          },
+          "transcriptionMode": {
+            "$ref": "#/components/schemas/AsrTranscriptionMode"
+          }
+        },
+        "additionalProperties": true,
+        "required": [
+          "text"
+        ]
+      }
+    },
+    "securitySchemes": {
+      "ApiKey": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-API-KEY"
+      }
+    }
+  }
+}

@@ -4,6 +4,7 @@
 request. Use this page to look up [language and script names](#languages-and-scripts),
 [voices and styles](#voices-and-styles) or [setup checks](#setup-checks).
 See the [REST API reference](https://tts.bhashini.ai/openapi/ui/) for request fields.
+For coding agents and offline validation, use the [machine-readable contracts](contracts/README.md).
 
 ## Backend commands
 
@@ -61,6 +62,12 @@ Both speech examples start with the Kannada translation:
 
 You can run either example on its own. Translation and synthesis are metered
 separately for `translate-speak`.
+
+### Speech recognition
+
+For a recording, send `file` and `language` as multipart fields to
+`POST /v1/asr` and read the JSON `text` field. For live results, use
+`/stt/stream`. Neither request needs a model or transcription mode.
 
 ### Live audio
 
@@ -240,7 +247,8 @@ Kannada to English.
 | Hindi | `Female1`, `Female2` | `Male1`, `Male2` |
 | Kannada | `Female1`, `Female2` | `Male1` |
 | Bengali | `Female1` | `Male1`, `Male2` |
-| Tamil, Malayalam, Marathi | `Female1` | `Male1` |
+| Tamil, Malayalam | `Female1` | `Male1` |
+| Marathi | `Female1` | `Male1`, `Male2` |
 
 ## Setup checks
 

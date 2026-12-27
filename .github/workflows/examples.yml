@@ -41,5 +41,9 @@ jobs:
           go -C go mod download
           go -C go mod verify
           php --ri curl
+      - name: Prepare specification parsers
+        run: npm install --prefix "$RUNNER_TEMP/specs" --ignore-scripts --no-audit --no-fund @apidevtools/swagger-parser@12.1.0 @asyncapi/parser@3.4.0
+      - name: Validate public API specifications offline
+        run: NODE_PATH="$RUNNER_TEMP/specs/node_modules" node tests/check-specs.cjs
       - name: Run offline regression tests
         run: bash tests/run.sh
