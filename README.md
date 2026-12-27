@@ -72,12 +72,13 @@ From the repository root, run the translation command in the guide for your lang
 [Python](python/README.md), [Node.js](nodejs/README.md), [Java](java/README.md),
 [C#](dotnet/README.md), [PHP](php/README.md) or [Go](go/README.md).
 
-The API returns plain text. Your Hindi translation may differ slightly from this example:
+The API returns the Hindi translation as plain text. Example response:
 
-> चंद्रयान-3 इसरो द्वारा विकसित चंद्र अन्वेषण अभियानों की श्रृंखला ‘चंद्रयान’ का तीसरा मिशन है।
+> चंद्रयान-3 चंद्रयान कार्यक्रम में तीसरा मिशन है, जो इसरो द्वारा विकसित चंद्र-अन्वेषण मिशनों की एक श्रृंखला है।
 
 A successful response confirms that your client can authenticate and reach
-the translation API. You can now [choose another task](#choose-a-task).
+the translation API. Next, [compare translation and transliteration](REFERENCE.md#translation-or-transliteration)
+or [choose another task](#choose-a-task).
 
 ### Try cURL instead
 

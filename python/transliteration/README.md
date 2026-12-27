@@ -5,14 +5,14 @@ this from the repository root. Only `requests` is needed. The live request
 can use credits.
 
 ```sh
-python python/transliteration/transliterate.py --text "पानी" --source Devanagari --target Kannada
+python python/transliteration/transliterate.py --text "हमने दूरबीन से चाँद देखा।" --source Devanagari --target Kannada
 ```
 
-Expect something like **ಪಾನೀ**. It still sounds like the Hindi word *paani*.
-[Translation](../translation/README.md) would instead give the Kannada
-word **ನೀರು**.
+The result is still Hindi, written in Kannada script: **ಹಮನೇ ದೂರಬೀನ ಸೇ ಚಾಁದ ದೇಖಾ।**
+For comparison, [translating the same sentence](../translation/README.md#translate-a-sentence)
+into Kannada gives a sentence such as **ನಾವು ದೂರದರ್ಶಕದ ಮೂಲಕ ಚಂದ್ರನನ್ನು ನೋಡಿದೆವು.**
 
-Use **script names**, not languages. For Hindi written as पानी, the source
+Use **script names**, not languages. For this Hindi sentence, the source
 is `Devanagari`, not `Hindi`. See the [quick reference](../../REFERENCE.md).
 If the request fails, check both names and the direction of conversion.
 

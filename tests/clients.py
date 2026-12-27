@@ -18,14 +18,14 @@ import wave
 
 from websockets.sync.server import serve
 
-from contracts import ROOT, PATHS, SAMPLES, UPLOADS
+from contracts import BATCH_HINDI, KANNADA_TRANSLITERATION, QUICKSTART_HINDI, ROOT, PATHS, SAMPLES, UPLOADS
 
 
 KEY = "bha_v1_" + "a" * 22 + "." + "b" * 43
 REPLIES = {
-    "translate": ("text/plain", "चंद्रयान-3 इसरो द्वारा विकसित चंद्र अन्वेषण अभियानों की श्रृंखला ‘चंद्रयान’ का तीसरा मिशन है।".encode(), None),
-    "transliterate": ("text/plain", "ಪಾನಿ".encode(), None),
-    "batch": ("application/json", b'{"translatedSentences":["water","milk"]}', None),
+    "translate": ("text/plain", QUICKSTART_HINDI.encode(), None),
+    "transliterate": ("text/plain", KANNADA_TRANSLITERATION.encode(), None),
+    "batch": ("application/json", json.dumps({"translatedSentences": BATCH_HINDI}, ensure_ascii=False).encode(), None),
     "asr": ("application/json", b'{"text":"hello"}', None),
     "document": ("text/html", b"<p>hello</p>", "translated.html"),
     "tts": ("audio/mpeg", b"ID3audio", "tts.mp3"),
@@ -180,8 +180,13 @@ class Clients(unittest.TestCase):
                         self.assertFalse(self.http.requests)
                         self.assertEqual(saved.read_bytes(), response)
                         saved.unlink()
+                    elif task == "batch":
+                        lines = json.loads(stdout)["translatedSentences"] if name == "curl" else stdout.splitlines()
+                        self.assertEqual(lines, BATCH_HINDI)
+                    elif task == "transliterate":
+                        self.assertEqual(stdout.strip(), KANNADA_TRANSLITERATION)
                     else:
-                        self.assertIn({"asr": "hello", "batch": "milk"}.get(task, response.decode()), stdout)
+                        self.assertIn("hello" if task == "asr" else response.decode(), stdout)
 
     def test_custom_rest_inputs(self):
         request = {"inputText": "Welcome", "inputLanguage": "English", "outputLanguage": "Kannada"}

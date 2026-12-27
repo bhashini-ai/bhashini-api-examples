@@ -66,7 +66,7 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "[\n  {\n    \"inputText\": \"Water\",\n    \"inputLanguage\": \"English\",\n    \"outputLanguage\": \"Hindi\"\n  },\n  {\n    \"inputText\": \"Milk\",\n    \"inputLanguage\": \"English\",\n    \"outputLanguage\": \"Hindi\"\n  }\n]",
+          "raw": "[\n  {\n    \"inputText\": \"We watched the launch of Chandrayaan-3 at school.\",\n    \"inputLanguage\": \"English\",\n    \"outputLanguage\": \"Hindi\"\n  },\n  {\n    \"inputText\": \"We saw the Moon through a telescope.\",\n    \"inputLanguage\": \"English\",\n    \"outputLanguage\": \"Hindi\"\n  }\n]",
           "options": {
             "raw": {
               "language": "json"
@@ -91,7 +91,7 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"inputText\": \"पानी\",\n  \"inputScript\": \"Devanagari\",\n  \"outputScript\": \"Kannada\"\n}",
+          "raw": "{\n  \"inputText\": \"हमने दूरबीन से चाँद देखा।\",\n  \"inputScript\": \"Devanagari\",\n  \"outputScript\": \"Kannada\"\n}",
           "options": {
             "raw": {
               "language": "json"

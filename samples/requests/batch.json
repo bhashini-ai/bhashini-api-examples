@@ -1,11 +1,11 @@
 [
   {
-    "inputText": "Water",
+    "inputText": "We watched the launch of Chandrayaan-3 at school.",
     "inputLanguage": "English",
     "outputLanguage": "Hindi"
   },
   {
-    "inputText": "Milk",
+    "inputText": "We saw the Moon through a telescope.",
     "inputLanguage": "English",
     "outputLanguage": "Hindi"
   }

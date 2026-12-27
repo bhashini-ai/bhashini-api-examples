@@ -18,8 +18,8 @@ first. Examples are for short recordings and small documents held in memory.
 | REST task | Default input | Result |
 | --- | --- | --- |
 | `translate [json]` | [English sentence about Chandrayaan-3](samples/requests/translate.json) | Hindi text |
-| `batch [json]` | [Water and Milk](samples/requests/batch.json) | Translations in input order |
-| `transliterate [json]` | [पानी](samples/requests/transliterate.json) | Kannada script |
+| `batch [json]` | [Two English sentences about Chandrayaan-3 and the Moon](samples/requests/batch.json) | Hindi translations in input order |
+| `transliterate [json]` | [हमने दूरबीन से चाँद देखा।](samples/requests/transliterate.json) | Hindi in Kannada script |
 | `document [file source target]` | English HTML to Hindi | `translated.html` (or matching DOCX/PDF extension) |
 | `tts [json]` | [Kannada, TTS v3](samples/requests/tts.json) | `tts.mp3` |
 | `translate-speak [json]` | [Kannada to English, TTS v2](samples/requests/translate-speak.json) | `translate-speak.mp3` |
@@ -31,6 +31,24 @@ For a different sentence, use a local copy of the linked JSON file. Edit
 the text and [language or script](#languages-and-scripts), then pass the file
 path, not the JSON string. For example, `node nodejs/example.mjs tts my-voice.json`.
 Use `pdf notice.xml` to convert your saved OCR result without running OCR again.
+
+### Translation or transliteration?
+
+The `batch` example sends both sentences in one request. The API returns
+one translation per sentence, in the same order. Example results:
+
+| English input | Hindi translation |
+| --- | --- |
+| We watched the launch of Chandrayaan-3 at school. | हमने स्कूल में चंद्रयान-3 का प्रक्षेपण देखा। |
+| We saw the Moon through a telescope. | हमने दूरबीन से चाँद देखा। |
+
+The `transliterate` example uses the second Hindi sentence as its input.
+Compare the two ways to present that sentence to a Kannada reader:
+
+- **Transliteration** keeps the Hindi words and writes them in Kannada script: **ಹಮನೇ ದೂರಬೀನ ಸೇ ಚಾಁದ ದೇಖಾ।**
+- **Translation** expresses the meaning in Kannada: **ನಾವು ದೂರದರ್ಶಕದ ಮೂಲಕ ಚಂದ್ರನನ್ನು ನೋಡಿದೆವು.**
+
+Both examples include their own input, so you can run either independently.
 
 ### Live audio
 
@@ -64,8 +82,9 @@ different subsets. A language need not have its own native voice in the catalog.
 - **Language** describes what is spoken or written. Use it for translation,
   transcription and speech synthesis.
 - **Script** describes how words are written. Use it for transliteration.
-  For example, to translate पानी from Hindi use `--source Hindi`. To
-  rewrite the same sound in another script use `--source Devanagari`.
+  In the [sentence comparison](#translation-or-transliteration), the Python
+  translation command uses `--source Hindi` and the transliteration command
+  uses `--source Devanagari`.
 
 | Language value | Script value |
 | --- | --- |

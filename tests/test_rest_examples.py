@@ -12,13 +12,15 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock, patch
 
+from contracts import BATCH_HINDI, BATCH_INPUT, KANNADA_TRANSLATION, KANNADA_TRANSLITERATION
 
 ROOT = Path(__file__).resolve().parents[1] / "python"
-TRANSLATE = ["translation/translate.py", "--text", "पानी", "--source", "Hindi", "--target", "Kannada"]
-TRANSLITERATE = ["transliteration/transliterate.py", "--text", "पानी", "--source", "Devanagari", "--target", "Kannada"]
+TRANSLATE = ["translation/translate.py", "--text", BATCH_HINDI[1], "--source", "Hindi", "--target", "Kannada"]
+TRANSLITERATE = ["transliteration/transliterate.py", "--text", BATCH_HINDI[1],
+                 "--source", "Devanagari", "--target", "Kannada"]
 OCR = "ocr/ocr.py"
 BATCH = ["translation/translate_batch.py", "--source", "English", "--target", "Hindi",
-         "--text", "Water", "--text", "Milk"]
+         "--text", BATCH_INPUT[0], "--text", BATCH_INPUT[1]]
 DOCUMENT = "translation/translate_document.py"
 TEXT_PDF = "ocr/text_pdf.py"
 KEYS = ("ab" * 16, "bha_v1_" + "a" * 22 + "." + "b" * 43)
@@ -79,15 +81,16 @@ class RestExampleTests(unittest.TestCase):
 
     def test_translation_uses_languages_and_transliteration_uses_scripts(self):
         for command, endpoint, fields, expected in (
-            (TRANSLATE, "translate", {"inputLanguage": "Hindi", "outputLanguage": "Kannada"}, "ನೀರು"),
-            (TRANSLITERATE, "transliterate", {"inputScript": "Devanagari", "outputScript": "Kannada"}, "ಪಾನೀ"),
+            (TRANSLATE, "translate", {"inputLanguage": "Hindi", "outputLanguage": "Kannada"}, KANNADA_TRANSLATION),
+            (TRANSLITERATE, "transliterate", {"inputScript": "Devanagari", "outputScript": "Kannada"},
+             KANNADA_TRANSLITERATION),
         ):
             for key in KEYS:
                 with self.subTest(endpoint=endpoint, length=len(key)):
                     self.post.return_value = SimpleNamespace(status_code=200, content=expected.encode())
                     self.assertEqual(self.run_example(command, " " + key + " "), (expected + "\n").encode())
                     kwargs = self.check_request(endpoint, key)
-                    self.assertEqual(kwargs["json"], {"inputText": "पानी", **fields})
+                    self.assertEqual(kwargs["json"], {"inputText": BATCH_HINDI[1], **fields})
 
     def test_ocr_multipart_and_output_modes(self):
         def upload(url, *, files, **kwargs):
@@ -178,21 +181,21 @@ class RestExampleTests(unittest.TestCase):
 
     def test_batch_translates_in_input_order_with_one_request(self):
         self.post.return_value.status_code = 200
-        self.post.return_value.json.return_value = {"translatedSentences": ["पानी", "दूध"]}
+        self.post.return_value.json.return_value = {"translatedSentences": BATCH_HINDI}
         for key in KEYS:
-            self.assertEqual(self.run_example(BATCH, key), "1. पानी\n2. दूध\n".encode())
+            self.assertEqual(self.run_example(BATCH, key), f"1. {BATCH_HINDI[0]}\n2. {BATCH_HINDI[1]}\n".encode())
             kwargs = self.check_request("translate/batch", key)
             self.assertEqual(kwargs["json"], [
                 {"inputText": text, "inputLanguage": "English", "outputLanguage": "Hindi"}
-                for text in ("Water", "Milk")
+                for text in BATCH_INPUT
             ])
 
     def test_partial_batch_keeps_original_positions_and_does_not_retry(self):
         self.post.return_value.status_code = 200
-        self.post.return_value.json.return_value = {"translatedSentences": ["", "दूध"]}
+        self.post.return_value.json.return_value = {"translatedSentences": ["", BATCH_HINDI[1]]}
         with self.assertRaisesRegex(SystemExit, "item.*1"):
             self.run_example(BATCH)
-        self.assertEqual(self.stdout.buffer.getvalue(), "2. दूध\n".encode())
+        self.assertEqual(self.stdout.buffer.getvalue(), f"2. {BATCH_HINDI[1]}\n".encode())
         self.post.assert_called_once()
 
     def test_batch_rejects_invalid_responses(self):

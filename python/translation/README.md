@@ -7,14 +7,15 @@ uses the live service and can consume translation credits.
 ## Translate a sentence
 
 Start with the [English-to-Hindi Chandrayaan-3 example](../README.md#translate-a-sentence).
-To try a different language pair, translate a Hindi word into Kannada:
+To try a different language pair, translate a Hindi sentence into Kannada:
 
 ```sh
-python python/translation/translate.py --text "पानी" --source Hindi --target Kannada
+python python/translation/translate.py --text "हमने दूरबीन से चाँद देखा।" --source Hindi --target Kannada
 ```
 
-Expect **ನೀರು**, the Kannada word for water. Want the same *sound* rather
-than the same meaning? Try [transliteration](../transliteration/README.md).
+An example Kannada translation is **ನಾವು ದೂರದರ್ಶಕದ ಮೂಲಕ ಚಂದ್ರನನ್ನು ನೋಡಿದೆವು.**
+To keep the Hindi words and change only the script, try
+[transliteration](../transliteration/README.md).
 
 [translate.py](translate.py) posts `inputText`, `inputLanguage` and
 `outputLanguage` as JSON to `/v1/translate` and prints the plain-text result.
@@ -23,17 +24,17 @@ source, use `--source Auto` with a full sentence. Choose an explicit target.
 
 ## Translate several texts at once
 
-Repeat `--text` for each label. This sends a single request.
+Repeat `--text` to send both sentences in a single request.
 
 ```sh
-python python/translation/translate_batch.py --source English --target Hindi --text "Water" --text "Milk"
+python python/translation/translate_batch.py --source English --target Hindi --text "We watched the launch of Chandrayaan-3 at school." --text "We saw the Moon through a telescope."
 ```
 
 Example output:
 
 ```text
-1. पानी
-2. दूध
+1. हमने स्कूल में चंद्रयान-3 का प्रक्षेपण देखा।
+2. हमने दूरबीन से चाँद देखा।
 ```
 
 [translate_batch.py](translate_batch.py) sends an array to `/v1/translate/batch`

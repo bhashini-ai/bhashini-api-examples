@@ -1,20 +1,22 @@
 import json
 import unittest
 
-from contracts import ROOT, PATHS, SAMPLES, UPLOADS
+from contracts import BATCH_HINDI, BATCH_INPUT, ROOT, PATHS, SAMPLES, UPLOADS
 
 
 class RequestTests(unittest.TestCase):
     def test_json_samples(self):
         samples = {file.stem: json.loads(file.read_bytes()) for file in (SAMPLES / "requests").glob("*.json")}
-        water = {"inputText": "Water", "inputLanguage": "English", "outputLanguage": "Hindi"}
         self.assertEqual(samples["translate"], {
             "inputText": "Chandrayaan-3 is the third mission in the Chandrayaan programme, a series of lunar-exploration missions developed by ISRO.",
             "inputLanguage": "English", "outputLanguage": "Hindi",
         })
-        self.assertEqual(samples["batch"], [water, dict(water, inputText="Milk")])
+        self.assertEqual(samples["batch"], [
+            {"inputText": text, "inputLanguage": "English", "outputLanguage": "Hindi"}
+            for text in BATCH_INPUT
+        ])
         self.assertEqual(samples["transliterate"], {
-            "inputText": "पानी", "inputScript": "Devanagari", "outputScript": "Kannada"})
+            "inputText": BATCH_HINDI[1], "inputScript": "Devanagari", "outputScript": "Kannada"})
         greeting = {"text": "ನಮಸ್ಕಾರ", "language": "Kannada", "voiceStyle": "Neutral", "speechRate": 1}
         self.assertEqual(samples["tts"], dict(greeting, voiceName="kn-f1", ttsModelType="TTS v3"))
         self.assertEqual(samples["translate-speak"], dict(greeting, translateToLanguage="English",

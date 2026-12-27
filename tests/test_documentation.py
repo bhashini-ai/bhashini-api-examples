@@ -17,6 +17,8 @@ import wave
 from xml.etree import ElementTree as ET
 import zipfile
 
+from contracts import BATCH_HINDI, BATCH_INPUT, KANNADA_TRANSLATION, KANNADA_TRANSLITERATION, QUICKSTART_HINDI
+
 
 ROOT = Path(__file__).resolve().parents[1]
 GUIDES = [ROOT / "README.md", ROOT / "REFERENCE.md", *sorted(ROOT.glob("*/README.md")),
@@ -120,11 +122,32 @@ class DocumentationTests(unittest.TestCase):
 
     def test_first_translation_matches_shared_request(self):
         request = json.loads((ROOT / "samples/requests/translate.json").read_bytes())
-        self.assertIn("> " + request["inputText"], (ROOT / "README.md").read_text(encoding="utf-8"))
+        readme = (ROOT / "README.md").read_text(encoding="utf-8").splitlines()
+        self.assertIn("> " + request["inputText"], readme)
+        self.assertIn("> " + QUICKSTART_HINDI, readme)
         commands = [shlex.split(line) for path, block in shell_blocks() if path == Path("python/README.md")
                     for line in block.splitlines() if line.startswith("python python/translation/translate.py ")]
         self.assertEqual(commands, [["python", "python/translation/translate.py", "--text", request["inputText"],
                                      "--source", request["inputLanguage"], "--target", request["outputLanguage"]]])
+
+    def test_sentence_examples_match_documented_requests_and_results(self):
+        translation = (ROOT / "python/translation/README.md").read_text(encoding="utf-8")
+        transliteration = (ROOT / "python/transliteration/README.md").read_text(encoding="utf-8")
+        reference = (ROOT / "REFERENCE.md").read_text(encoding="utf-8")
+        commands = [shlex.split(line) for _, block in shell_blocks()
+                    for line in block.splitlines() if line.startswith("python python/")]
+        self.assertIn(["python", "python/translation/translate_batch.py", "--source", "English", "--target", "Hindi",
+                       "--text", BATCH_INPUT[0], "--text", BATCH_INPUT[1]], commands)
+        self.assertIn(["python", "python/transliteration/transliterate.py", "--text", BATCH_HINDI[1],
+                       "--source", "Devanagari", "--target", "Kannada"], commands)
+        self.assertIn(["python", "python/translation/translate.py", "--text", BATCH_HINDI[1],
+                       "--source", "Hindi", "--target", "Kannada"], commands)
+        self.assertIn(f"1. {BATCH_HINDI[0]}\n2. {BATCH_HINDI[1]}", translation)
+        for english, hindi in zip(BATCH_INPUT, BATCH_HINDI):
+            self.assertIn(f"| {english} | {hindi} |", reference)
+        for guide in (reference, transliteration):
+            self.assertIn(KANNADA_TRANSLITERATION, guide)
+            self.assertIn(KANNADA_TRANSLATION, guide)
 
     def test_shell_syntax_and_curl_contract(self):
         curl_count = 0
