@@ -53,8 +53,13 @@ def extract_text(xml):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("file", type=Path, help="Path to a PDF or JPEG file")
-    parser.add_argument("--xml", action="store_true", help="Return the original XML instead of plain text")
+    output = parser.add_mutually_exclusive_group()
+    output.add_argument("--xml", action="store_true", help="Return the original XML instead of plain text")
+    output.add_argument("--save-xml", type=Path, help="Print text and also save the original XML to a new file")
     args = parser.parse_args()
+    path = args.save_xml
+    if path and (path.suffix.lower() != ".xml" or not path.parent.is_dir() or path.exists() or path.is_symlink()):
+        parser.error("Choose a new .xml filename in an existing directory.")
     try:
         result = recognize(args.file)
         if args.xml:
@@ -64,6 +69,12 @@ if __name__ == "__main__":
             if not text:
                 raise SystemExit("No text was recognized.")
             print(text)
+            if path:
+                try:
+                    with path.open("xb") as saved:
+                        saved.write(result)
+                except OSError:
+                    raise SystemExit("OCR completed but the XML could not be saved. Check output permissions.") from None
     except requests.RequestException:
         raise SystemExit("Could not reach the OCR service. Check your connection.") from None
     except OSError:

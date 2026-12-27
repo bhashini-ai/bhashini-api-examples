@@ -1,3 +1,4 @@
+import argparse
 import os
 import json
 import requests
@@ -20,7 +21,7 @@ def synthesize_tts(text: str, language: str, voice_name: str):
         "voiceName": voice_name
     }
 
-    resp = requests.post(url, headers=headers, data=json.dumps(payload))
+    resp = requests.post(url, headers=headers, data=json.dumps(payload), timeout=120, allow_redirects=False)
     resp.raise_for_status()
 
     # The response body is raw audio bytes (not JSON)
@@ -34,6 +35,11 @@ def synthesize_tts(text: str, language: str, voice_name: str):
 
 if __name__ == "__main__":
     text = "सौर मंडल में सूर्य और वह खगोलीय पिंड सम्मलित हैं, जो इस मंडल में एक दूसरे से गुरुत्वाकर्षण बल द्वारा बंधे हैं।"
-    lang = "Hindi"
-    voice = "Male1"
-    synthesize_tts(text=text, language=lang, voice_name=voice)
+    parser = argparse.ArgumentParser(description="Save synthesized speech to tts_output.mp3.")
+    parser.add_argument("--text", default=text, help="Sentence to speak (default: Hindi sample)")
+    parser.add_argument("--language", default="Hindi")
+    parser.add_argument("--voice", default="Male1")
+    args = parser.parse_args()
+    if not all(value.strip() for value in (args.text, args.language, args.voice)):
+        parser.error("Specify nonblank text, language and voice.")
+    synthesize_tts(text=args.text, language=args.language, voice_name=args.voice)

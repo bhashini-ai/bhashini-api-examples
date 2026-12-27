@@ -1,0 +1,28 @@
+<?xml version='1.0' encoding='utf-8'?>
+<document xmlns="http://mile.ee.iisc.ernet.in/schemas/ocr_output">
+  <page PageNumber="1" labels="Width=1080,Height=576">
+    <block type="Text" BlockNumber="1" rowStart="120" rowEnd="397" colStart="96" colEnd="900">
+      <line LineNumber="1" rowStart="128" rowEnd="184" colStart="96" colEnd="493">
+        <word WordNumber="1" unicode="Library" rowStart="128" rowEnd="184" colStart="96" colEnd="299" />
+        <word WordNumber="2" unicode="notice" rowStart="128" rowEnd="184" colStart="316" colEnd="493" />
+      </line>
+      <line LineNumber="2" rowStart="265" rowEnd="299" colStart="96" colEnd="606">
+        <word WordNumber="1" unicode="The" rowStart="265" rowEnd="299" colStart="96" colEnd="158" />
+        <word WordNumber="2" unicode="library" rowStart="265" rowEnd="299" colStart="168" colEnd="266" />
+        <word WordNumber="3" unicode="is" rowStart="265" rowEnd="299" colStart="276" colEnd="302" />
+        <word WordNumber="4" unicode="open" rowStart="265" rowEnd="299" colStart="312" colEnd="392" />
+        <word WordNumber="5" unicode="on" rowStart="265" rowEnd="299" colStart="402" colEnd="442" />
+        <word WordNumber="6" unicode="Saturday." rowStart="265" rowEnd="299" colStart="452" colEnd="606" />
+      </line>
+      <line LineNumber="3" rowStart="357" rowEnd="391" colStart="96" colEnd="724">
+        <word WordNumber="1" unicode="Bring" rowStart="357" rowEnd="391" colStart="96" colEnd="180" />
+        <word WordNumber="2" unicode="your" rowStart="357" rowEnd="391" colStart="190" colEnd="260" />
+        <word WordNumber="3" unicode="library" rowStart="357" rowEnd="391" colStart="270" colEnd="368" />
+        <word WordNumber="4" unicode="card" rowStart="357" rowEnd="391" colStart="378" colEnd="448" />
+        <word WordNumber="5" unicode="to" rowStart="357" rowEnd="391" colStart="458" colEnd="488" />
+        <word WordNumber="6" unicode="borrow" rowStart="357" rowEnd="391" colStart="498" colEnd="608" />
+        <word WordNumber="7" unicode="books." rowStart="357" rowEnd="391" colStart="618" colEnd="724" />
+      </line>
+    </block>
+  </page>
+</document>

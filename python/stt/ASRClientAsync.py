@@ -1,5 +1,7 @@
+import argparse
 import io
 import os
+from pathlib import Path
 import subprocess
 import asyncio
 import soundfile as sf
@@ -72,25 +74,37 @@ class ASRClientAsync:
 # -------------------
 # Example usage
 # -------------------
-async def main():
+async def main(recordings=None):
     api_key = os.getenv("BHASHINI_API_KEY", "").strip()
     if not api_key:
         raise SystemExit("Set BHASHINI_API_KEY in your environment before running this example.")
+    if not recordings:
+        samples = Path(__file__).resolve().parents[2] / "samples/audio"
+        recordings = [(language, samples / (language.lower() + ".wav"))
+                      for language in ("Telugu", "Hindi", "Kannada")]
+    for language, path in recordings:
+        if not language.strip() or not Path(path).is_file() or not Path(path).stat().st_size:
+            raise SystemExit("Check each language and recording before uploading.")
+
     client = ASRClientAsync(api_url="https://tts.bhashini.ai", api_key=api_key)
+    try:
+        # Limit concurrent uploads even when the caller supplies a long list.
+        for start in range(0, len(recordings), 3):
+            batch = recordings[start:start + 3]
+            results = await asyncio.gather(*(client.transcribe(str(path), language)
+                                             for language, path in batch), return_exceptions=True)
+            for i, result in enumerate(results, start=start + 1):
+                print(f"Result {i}:", "Failed" if isinstance(result, Exception) else result)
+            if any(isinstance(result, Exception) for result in results):
+                raise SystemExit("A recording failed. Check the numbered results before retrying.")
+    finally:
+        await client.aclose()
 
-    # Run multiple transcriptions concurrently
-    results = await asyncio.gather(
-        client.transcribe("te_sample.wav", language="Telugu"),
-        client.transcribe("hi_sample.wav", language="Hindi"),
-        client.transcribe("kn_sample.wav", language="Kannada"),
-    )
-
-    for i, r in enumerate(results, start=1):
-        print(f"Result {i}:", r)
-
-    await client.aclose()
 
 
 if __name__ == "__main__":
-    asyncio.run(main())
+    parser = argparse.ArgumentParser(description="Transcribe up to three recordings concurrently.")
+    parser.add_argument("--recording", nargs=2, action="append", metavar=("LANGUAGE", "FILE"),
+                        help="Repeat per recording; defaults to three bundled examples")
+    asyncio.run(main(parser.parse_args().recording))
 

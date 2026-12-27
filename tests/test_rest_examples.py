@@ -1,6 +1,6 @@
 """Exercise the command-line examples without credentials or network access."""
 
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 import io
 import os
 from pathlib import Path
@@ -112,6 +112,68 @@ class RestExampleTests(unittest.TestCase):
             self.run_example([OCR, str(image)])
         kwargs = self.check_request("ocr", KEYS[0])
         self.assertEqual(kwargs["files"]["file"][2], "image/jpeg")
+
+    def test_ocr_prints_text_and_saves_reusable_xml_in_one_request(self):
+        samples = ROOT.parent / "samples"
+        xml = (samples / "documents/scan.xml").read_bytes()
+        output = self.xml.with_name("notice.xml")
+        self.post.return_value = SimpleNamespace(status_code=200, content=xml)
+        command = [OCR, str(samples / "images/notice.jpg"), "--save-xml", str(output)]
+        self.assertIn(b"The library is open on Saturday.", self.run_example(command))
+        self.check_request("ocr", KEYS[0])
+        self.assertEqual(output.read_bytes(), xml)
+        with redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+            self.run_example(command)
+        self.post.assert_not_called()
+        self.assertEqual(output.read_bytes(), xml)
+        self.post.return_value = SimpleNamespace(status_code=200, content=b"%PDF-1.7",
+                                                 headers={"Content-Type": "application/pdf"})
+        self.run_example([TEXT_PDF, str(output), "--output", str(self.output_pdf)])
+        self.assertEqual(self.check_request("ocr/text-pdf", KEYS[0],
+                                           **{"Content-Type": "application/xml; charset=utf-8"})["data"], xml)
+
+    def test_direct_asr_skips_local_conversion_and_closes_audio(self):
+        def upload(url, *, files, **kwargs):
+            name, audio, mime = files["file"]
+            self.assertEqual((name, mime), ("audio.wav", "audio/wav"))
+            self.assertEqual(audio.read(4), b"RIFF")
+            return Mock(status_code=200, json=Mock(return_value={"text": "hello"}))
+
+        self.post.side_effect = upload
+        command = ["stt/ASRClient.py", str(ROOT.parent / "samples/audio/hindi.wav"),
+                   "--language", "Hindi", "--direct"]
+        with patch.dict(sys.modules, {"soundfile": None, "librosa": None}), patch("subprocess.Popen") as ffmpeg:
+            self.assertIn(b"hello", self.run_example(command))
+            ffmpeg.assert_not_called()
+        request = self.check_request("asr", KEYS[0])
+        self.assertEqual(request["data"], {"language": "Hindi"})
+        self.assertTrue(request["files"]["file"][1].closed)
+
+    def test_direct_asr_missing_file_blocks_submission(self):
+        with redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+            self.run_example(["stt/ASRClient.py", str(self.output_pdf), "--direct"])
+        self.post.assert_not_called()
+
+    def test_hindi_mp3_walkthrough_uses_the_file_just_created(self):
+        self.post.return_value = Mock(status_code=200, content=b"ID3sample",
+                                      headers={"Content-Type": "audio/mpeg"})
+        previous = Path.cwd()
+        try:
+            os.chdir(self.scan.parent)
+            self.run_example(["tts/simple_tts.py"])
+            self.check_request("synthesize", KEYS[0], **{"Content-Type": "application/json"})
+
+            def upload(url, *, files, **kwargs):
+                name, audio, mime = files["file"]
+                self.assertEqual((name, mime, audio.read()), ("audio.mp3", "audio/mpeg", b"ID3sample"))
+                return Mock(status_code=200, json=Mock(return_value={"text": "सौर मंडल"}))
+
+            self.post.side_effect = upload
+            transcript = self.run_example(["stt/ASRClient.py", "tts_output.mp3", "--language", "Hindi", "--direct"])
+            self.assertIn("सौर मंडल".encode(), transcript)
+            self.assertEqual(self.check_request("asr", KEYS[0])["data"], {"language": "Hindi"})
+        finally:
+            os.chdir(previous)
 
     def test_batch_translates_in_input_order_with_one_request(self):
         self.post.return_value.status_code = 200

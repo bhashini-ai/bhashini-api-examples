@@ -1,0 +1,5 @@
+# Optional: compressed uploads and concurrent transcription. FFmpeg is separate.
+requests
+soundfile
+librosa
+httpx

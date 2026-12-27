@@ -3,6 +3,7 @@
 import asyncio
 import contextlib
 import io
+import json
 import os
 from pathlib import Path
 import runpy
@@ -36,6 +37,7 @@ class PythonKeyTests(unittest.TestCase):
         modules["soundfile"].read.return_value = (Mock(ndim=1), 16000)
         modules["websockets"].connect.side_effect = ConnectionAttempt
         modules["requests"].post.return_value.headers = {}
+        modules["requests"].post.return_value.status_code = 200
         process = Mock(returncode=0)
         process.communicate.return_value = (b"audio", b"")
 
@@ -103,3 +105,31 @@ class PythonKeyTests(unittest.TestCase):
             self.assertIn("BHASHINI_API_KEY", self.output.getvalue())
             self.assertNotIn("private-value", self.output.getvalue())
             self.modules["websockets"].connect.assert_not_called()
+
+    def test_speech_options_without_editing_source(self):
+        self.run_example("tts/simple_tts.py", "offline",
+                         ["--text", "Welcome", "--language", "English", "--voice", "Female1"])
+        request = self.modules["requests"].post.call_args.kwargs
+        self.assertEqual(json.loads(request["data"]), {
+            "text": "Welcome", "language": "English", "voiceName": "Female1",
+        })
+
+    def test_async_recording_defaults_and_custom_selection(self):
+        for names, args in [
+            (["Telugu", "Hindi", "Kannada"], []),
+            (["Hindi", "Telugu"], ["--recording", "Hindi", str(ROOT.parent / "samples/audio/hindi.wav"),
+                                   "--recording", "Telugu", str(ROOT.parent / "samples/audio/telugu.wav")]),
+        ]:
+            self.run_example("stt/ASRClientAsync.py", "offline", args)
+            calls = self.modules["requests"].post.call_args_list
+            self.assertEqual([call.kwargs["data"]["language"] for call in calls], names)
+            files = self.modules["soundfile"].read.call_args_list
+            self.assertEqual([Path(call.args[0]).stem for call in files], [name.lower() for name in names])
+
+    def test_async_missing_recording_prevents_partial_submission(self):
+        with self.assertRaisesRegex(SystemExit, "recording"):
+            self.run_example("stt/ASRClientAsync.py", "offline", [
+                "--recording", "Hindi", str(ROOT.parent / "samples/audio/hindi.wav"),
+                "--recording", "Kannada", str(ROOT / "missing.wav"),
+            ])
+        self.modules["httpx"].AsyncClient.assert_not_called()

@@ -1,56 +1,78 @@
-# Text to speech with Python
+# Turn text into speech
 
-Use REST for a complete MP3 or WebSocket for audio in chunks.
-Follow [Set up Python](../../README.md#2-set-up-python) to activate your
-virtual environment and set `BHASHINI_API_KEY`. All examples read it from
-the current terminal. Do not put a key in source code or command arguments.
-
-In PowerShell 7.1 or later, use a masked prompt for the current session:
-
-```powershell
-$env:BHASHINI_API_KEY = Read-Host "Bhashini.ai API key" -MaskInput
-```
-
-Run these commands from the repository root. Live requests can use credits.
+[Set up Python and your API key](../../README.md#get-started). Run these
+commands from the repository root. Each live request can use credits.
+Choose REST for one MP3 or [WebSocket](#receive-audio-as-it-is-generated)
+for audio chunks.
 
 ## Save one MP3
 
-```bash
-python -m pip install requests
+```sh
 python python/tts/simple_tts.py
 ```
 
-Open `tts_output.mp3` in the directory where you ran the command.
-[The REST example](simple_tts.py) sends Hindi text to `/v1/synthesize`.
-Change `text`, `lang` and `voice` near the bottom to try another sentence.
-Choose a voice that supports your language.
+Look for **Audio written to tts_output.mp3**. Play the file to hear a Hindi
+paragraph about the solar system. To check it, [transcribe this Hindi MP3](../stt/README.md#transcribe-your-hindi-mp3).
+
+To speak your own text, supply the language and voice as well. **Each run
+replaces `tts_output.mp3`** in the current directory.
+
+```sh
+python python/tts/simple_tts.py --text "Welcome to the library." --language English --voice Female1
+```
+
+[simple_tts.py](simple_tts.py) sends `text`, `language` and `voiceName` as
+JSON to `/v1/synthesize`. The response is audio, not JSON. For a rejected
+voice, check the [language and voice combinations](../../REFERENCE.md).
 
 ## Translate and speak in one request
 
-Use [translate_and_synthesize.py](translate_and_synthesize.py) to turn
-Kannada text into English speech. Choose a new output filename and a voice
-available in both languages.
+To hear a Kannada greeting in English, choose a new output filename and
+a voice supported in both languages. **Translation and synthesis are
+metered separately.**
 
-```bash
-python python/tts/translate_and_synthesize.py --text "ನಮಸ್ಕಾರ" \
-  --source Kannada --target English --voice Female1 --output hello-en.mp3
+```sh
+python python/tts/translate_and_synthesize.py --text "ನಮಸ್ಕಾರ. ನೀವು ಹೇಗಿದ್ದೀರಿ?" --source Kannada --target English --voice Female1 --output greeting-en.mp3
 ```
 
-Listen to `hello-en.mp3`. The API returns the MP3, not the translation as
-text. Both translation and synthesis can use credits.
+Open `greeting-en.mp3` and listen for the greeting in English.
+[translate_and_synthesize.py](translate_and_synthesize.py) adds
+`translateToLanguage` to the same request. To see the translated words
+instead of hearing them, use [text translation](../translation/README.md).
 
 ## Receive audio as it is generated
 
-```bash
+Install the streaming package once:
+
+```sh
 python -m pip install websockets
-python python/tts/websocket_tts.py --text "नमस्ते। आपका स्वागत है।" --lang Hindi --voice hi-f1
 ```
 
-[The WebSocket example](websocket_tts.py) saves `chunk_0.mp3`,
-`chunk_1.mp3` and so on. Play the files in numeric order.
-Move earlier chunks before repeating the example. The default style is
-`Neutral`. Add `--encoding WAV --speech-rate 1.25` for faster speech in WAV
-files, or `--encoding LINEAR16` for raw PCM. Press **Ctrl+C** to cancel;
-saved chunks remain on disk. See [streaming options](../../README.md#receive-speech-in-chunks).
+Move any previous `chunk_*` files first. Numbering restarts at zero and
+matching filenames are overwritten. Pick one example:
 
-[Apache License 2.0](../../LICENSE)
+```sh
+python python/tts/websocket_tts.py --text "नमस्ते। आपका स्वागत है।" --lang Hindi --voice Male1
+```
+
+Or try slower English speech in WAV files:
+
+```sh
+python python/tts/websocket_tts.py --text "Welcome to Bengaluru." --lang English --voice Female1 --encoding WAV --speech-rate 0.85
+```
+
+[websocket_tts.py](websocket_tts.py) sends `Synthesize` to
+`wss://tts.bhashini.ai/stream/tts` and saves each binary message. Wait for
+**Synthesis complete**, then play the chunks in numeric order. The script
+does not play them automatically.
+
+| Encoding | First file | Use |
+| --- | --- | --- |
+| `MP3` (default) | `chunk_0.mp3` | Compact audio for listening |
+| `WAV` | `chunk_0.wav` | Audio editors and players |
+| `LINEAR16` | `chunk_0.pcm` | Raw 16-bit samples for software that knows the voice's sample rate |
+
+The default `--style` is `Neutral`. A speech rate of `1.0` is normal;
+`1.25` is faster. Press **Ctrl+C** to request cancellation. The client
+sends `Stop` if connected. Interrupted runs can leave partial output.
+Check saved files and usage before retrying.
