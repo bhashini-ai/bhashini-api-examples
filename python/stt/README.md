@@ -71,6 +71,29 @@ If a request fails, check the numbered results before retrying. Do not
 resubmit successful recordings. See [setup checks](../../REFERENCE.md#setup-checks)
 if a package or encoder is missing.
 
+## Stream a recording
+
+Want to see live text without a microphone? [stream_file.py](stream_file.py)
+plays the included Telugu recording into the WebSocket at its original speed.
+Install only the streaming package and run:
+
+```sh
+python -m pip install websockets
+python python/stt/stream_file.py
+```
+
+Look for `Interim:` updates followed by `Final:`. To also translate into
+English, run this **instead**. Both operations use credits.
+
+```sh
+python python/stt/stream_file.py samples/audio/telugu.wav --language Telugu --translate-to English
+```
+
+Use a mono PCM16 WAV at 16 kHz, up to 30 seconds. The client sends raw
+samples, not the WAV header, then requests a final result with `stop`.
+Use [direct upload](#transcribe-a-recording) for the 48 kHz Kannada and
+Hindi files. Press Ctrl+C to disconnect. Check usage before retrying.
+
 ## Transcribe your microphone
 
 Install these packages once. PyAudio may require PortAudio. No FFmpeg

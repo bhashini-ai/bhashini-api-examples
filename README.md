@@ -1,10 +1,19 @@
 # Bhashini.ai API examples
 
-Translate a word, listen to a sentence, transcribe a recording or read a
-scanned page. **Start by translating “Water” into Hindi.** You don't need
-a microphone, a sample file or any audio software for your first request.
+**Start by translating “Water” into Hindi.** Choose one language or tool.
+You don't need Python to use the other clients, or a microphone for file streaming.
 
-[Already set up?](#returning-to-the-examples) · [Choose a task](#choose-a-task) · [Troubleshooting](#troubleshooting)
+| Choose your starting point | What you'll need |
+| --- | --- |
+| [Python](python/README.md) | Python 3 and a virtual environment |
+| [Node.js / JavaScript](nodejs/README.md) | Node.js 22.7+ |
+| [Java](java/README.md) | JDK 17+ and Maven |
+| [C# / .NET](dotnet/README.md) | .NET 10 SDK |
+| [cURL](#try-curl-instead) | A terminal, no checkout for your first translation |
+| [Postman](postman/README.md) | Import the REST collection and set a local key |
+| [Browser dictation](web-app/README.md) | Local web server and a microphone |
+
+[Choose a task](#choose-a-task) · [Returning to the examples](#returning-to-the-examples) · [Troubleshooting](#troubleshooting)
 
 ## Get started
 
@@ -17,31 +26,14 @@ before selecting **I have saved it**. You can't display it again.
 
 The examples send data to the live service and can use credits. Start small.
 
-### 2. Set up Python
+### 2. Get the examples
 
-Use Git and Python 3 (3.11 or newer recommended). Open a terminal where
-you keep projects. For [cURL only](#try-curl-instead), skip installation
-and go straight to the key prompt below.
+Run these commands once. Skip this step for the [single cURL request](#try-curl-instead).
+Postman users can go directly to the [collection guide](postman/README.md).
 
 ```sh
 git clone https://github.com/bhashini-ai/bhashini-api-examples.git
 cd bhashini-api-examples
-```
-
-**macOS or Linux (Bash or zsh)**
-
-```sh
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install requests
-```
-
-**Windows (PowerShell 7.1+)**
-
-```powershell
-py -3 -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install requests
 ```
 
 ### 3. Set the key for this terminal
@@ -65,19 +57,15 @@ $env:BHASHINI_API_KEY = Read-Host "Bhashini.ai API key" -MaskInput
 
 ### 4. Translate your first word
 
-Run Python commands from the repository root in the same terminal:
-
-```sh
-python python/translation/translate.py --text "Water" --source English --target Hindi
-```
-
-Expect a Hindi word such as **पानी**. If you see it, your Python setup,
-credentials and connection worked. [Choose another task](#choose-a-task).
+Open **one** guide and run its first command after setup, from the repository root:
+[Python](python/README.md), [Node.js](nodejs/README.md), [Java](java/README.md)
+or [C#](dotnet/README.md). Each uses the same example. Expect **पानी** or
+a similar Hindi translation. Then [choose another task](#choose-a-task).
 
 ### Try cURL instead
 
 This is an alternative to step 4, not an extra check. It makes another live
-request if you already ran Python. In Bash or zsh, after step 3:
+request if you already ran another client. In Bash or zsh, after step 3:
 
 ```sh
 printf 'X-API-KEY: %s\n' "$BHASHINI_API_KEY" | curl -fsS --max-time 60 --header @- \
@@ -86,45 +74,46 @@ printf 'X-API-KEY: %s\n' "$BHASHINI_API_KEY" | curl -fsS --max-time 60 --header 
   https://tts.bhashini.ai/v1/translate
 ```
 
-The response is plain text, not JSON. No repository checkout is needed.
+The response is plain text, not JSON. For more requests, see the [cURL guide](curl/README.md).
 
 ## Choose a task
 
 Use **REST** for one complete result or **WebSocket** for live updates.
-The guides include commands, expected results and any extra packages needed.
+The command names are the same in Node.js, Java and .NET. Use the
+[backend command reference](REFERENCE.md#backend-commands) for inputs and
+outputs. [cURL](curl/README.md) and [Postman](postman/README.md) cover REST.
 
-| I want to... | Guide |
-| --- | --- |
-| Translate one sentence or a batch | [Text translation](python/translation/README.md) |
-| Translate a Word, HTML or PDF file | [Document translation](python/translation/README.md#translate-a-document) |
-| Write the same sounds in another script | [Transliteration](python/transliteration/README.md) |
-| Read printed text in a JPEG or PDF | [Optical character recognition (OCR)](python/ocr/README.md) |
-| Create a searchable PDF from saved OCR results | [XML to PDF](python/ocr/README.md#create-a-searchable-pdf) |
-| Turn text into an MP3 | [Text to speech (TTS)](python/tts/README.md) |
-| Compare speech models using the same voice | [Choose TTS v2 or v3](python/tts/README.md#choose-tts-v2-or-v3) |
-| Type in Kannada and hear English | [Translate and speak](python/tts/README.md#translate-and-speak-in-one-request) |
-| Transcribe one recording or several | [Speech to text (STT or ASR)](python/stt/README.md) |
-| Receive audio as it is generated | [Streaming TTS](python/tts/README.md#receive-audio-as-it-is-generated) |
-| Dictate into a browser | [Local browser demo](web-app/README.md#run-locally) |
-| See live transcripts with optional translation | [Microphone streaming](python/stt/README.md#transcribe-your-microphone) |
+| I want to... | Node.js, Java or .NET | Python or browser |
+| --- | --- | --- |
+| Translate a sentence or batch | `translate`, `batch` | [Text translation](python/translation/README.md) |
+| Translate a document | `document` | [Document translation](python/translation/README.md#translate-a-document) |
+| Write the same sounds in another script | `transliterate` | [Transliteration](python/transliteration/README.md) |
+| Read printed text from a JPEG or PDF | `ocr` | [OCR](python/ocr/README.md) |
+| Create a searchable PDF from OCR XML | `pdf` | [XML to PDF](python/ocr/README.md#create-a-searchable-pdf) |
+| Turn text into an MP3 | `tts` | [TTS and model selection](python/tts/README.md) |
+| Type Kannada and hear English | `translate-speak` | [Translate and speak](python/tts/README.md#translate-and-speak-in-one-request) |
+| Transcribe a recording | `asr` | [File upload](python/stt/README.md) |
+| Receive audio as it is generated | `stream-tts` | [Streaming TTS](python/tts/README.md#receive-audio-as-it-is-generated) |
+| Stream a recording with optional translation | `stream-stt` | [File streaming](python/stt/README.md#stream-a-recording) |
+| Dictate live | Use a microphone demo | [Browser](web-app/README.md) or [Python](python/stt/README.md#transcribe-your-microphone) |
 
 Try the [included samples](samples/README.md) before uploading your own files.
 Only send material you have permission to use.
 
 ## Returning to the examples
 
-Open a terminal in `bhashini-api-examples`. Activate the existing environment
-with `source .venv/bin/activate` (Bash/zsh) or `.\.venv\Scripts\Activate.ps1`
-(PowerShell), then [set the key](#3-set-the-key-for-this-terminal). No need
-to clone, reinstall packages or create another key. When finished, close
-the terminal or clear the key with `unset BHASHINI_API_KEY` (PowerShell:
-`Remove-Item Env:BHASHINI_API_KEY`) and run `deactivate`.
+Open a terminal in `bhashini-api-examples` and [set the key](#3-set-the-key-for-this-terminal).
+Python users should also reactivate their [virtual environment](python/README.md).
+No need to clone or reinstall. Close the terminal when finished or clear
+the key with `unset BHASHINI_API_KEY` (PowerShell: `Remove-Item Env:BHASHINI_API_KEY`).
 
 ## Authentication and billing
 
-Python reads `BHASHINI_API_KEY`. REST sends it in `X-API-KEY`. WebSocket
+Backend clients read `BHASHINI_API_KEY`. REST sends it in `X-API-KEY`. WebSocket
 clients add `apikey.` as the subprotocol prefix. The local browser demo
-takes the key directly in a password field, not from your shell.
+takes the key directly in a password field, not from your shell. In production,
+keep your key on your backend, not in a browser bundle or mobile app. Do not
+log request headers or WebSocket subprotocols.
 
 | Operation | Usage measured |
 | --- | --- |

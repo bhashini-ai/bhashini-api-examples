@@ -21,6 +21,7 @@ EXAMPLES = {
     "stt/ASRClient.py": [],
     "stt/ASRClientAsync.py": [],
     "stt/MicrophoneStreamingClient.py": [],
+    "stt/stream_file.py": [],
 }
 
 
@@ -84,7 +85,7 @@ class PythonKeyTests(unittest.TestCase):
         for key in ("ab" * 16, "bha_v1_" + "a" * 22 + "." + "b" * 43):
             for example in EXAMPLES:
                 with self.subTest(example=example, length=len(key)):
-                    if example in (STREAM_TTS, "stt/MicrophoneStreamingClient.py"):
+                    if example in (STREAM_TTS, "stt/MicrophoneStreamingClient.py", "stt/stream_file.py"):
                         with self.assertRaises(ConnectionAttempt):
                             self.run_example(example, " " + key + " ")
                         connect = self.modules["websockets"].connect

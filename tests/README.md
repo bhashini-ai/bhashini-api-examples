@@ -1,12 +1,38 @@
 # Run the regression tests
 
-Run the commands from the repository root, not from `tests/`. Both suites
-use synthetic credentials and mock the API and microphone. They run offline
-without a real API key, speech packages or credits.
+Run from the repository root. Tests use synthetic credentials and fake
+responses, never your API key, microphone or live credits.
+
+## All clients
+
+Use macOS or Linux with Bash, cURL, Python 3.11+, Node.js 22.7+, JDK 17+,
+Maven and the .NET 10 SDK on your PATH. The first setup downloads dependencies;
+it does not contact Bhashini.ai. Use a virtual environment:
+
+```sh
+python3 -m venv .venv
+source .venv/bin/activate
+python3 -m pip install websockets==15.0.1
+mvn -B -f java/pom.xml compile dependency:copy-dependencies
+```
+
+Then run the same offline command as [CI](../.github/workflows/examples.yml):
+
+```sh
+bash tests/run.sh
+```
+
+The runner executes both suites below, then [clients.py](clients.py). It
+builds temporary copies using cached Maven dependencies and the local .NET
+SDK. Only the copies point to HTTP and WebSocket servers on loopback. No
+production endpoint override is required. The tests check multipart uploads,
+JSON, response files, fragmented messages, final transcripts, failure and
+no replay. Postman is checked as a collection, not launched.
 
 ## Python examples
 
-Use Python 3.8 or newer. The tests use only the standard library.
+For just the Python unit tests, sample, Postman and documentation checks,
+use Python 3.8 or newer. These tests use only the standard library.
 
 **macOS or Linux**
 

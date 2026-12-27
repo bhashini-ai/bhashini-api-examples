@@ -19,8 +19,8 @@ import zipfile
 
 
 ROOT = Path(__file__).resolve().parents[1]
-GUIDES = [ROOT / "README.md", ROOT / "REFERENCE.md", ROOT / "samples/README.md",
-          ROOT / "web-app/README.md", ROOT / "tests/README.md", *sorted(ROOT.glob("python/*/README.md"))]
+GUIDES = [ROOT / "README.md", ROOT / "REFERENCE.md", *sorted(ROOT.glob("*/README.md")),
+          *sorted(ROOT.glob("python/*/README.md"))]
 
 
 def shell_blocks():

@@ -11,3 +11,10 @@ __pycache__/
 /notice.xml
 /notice-hi.*
 /searchable.pdf
+/java/target/
+/dotnet/bin/
+/dotnet/obj/
+/chunks/
+/translated.*
+/tts.mp3
+/translate-speak.mp3

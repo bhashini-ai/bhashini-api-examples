@@ -1,0 +1,12 @@
+[
+  {
+    "inputText": "Water",
+    "inputLanguage": "English",
+    "outputLanguage": "Hindi"
+  },
+  {
+    "inputText": "Milk",
+    "inputLanguage": "English",
+    "outputLanguage": "Hindi"
+  }
+]

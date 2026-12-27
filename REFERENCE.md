@@ -1,9 +1,56 @@
-# Languages, voices and setup checks
+# Backend commands, languages and voices
 
 [Start here](README.md#get-started) to create an API key and try your first
 request. Use this page to look up [language and script names](#languages-and-scripts),
 [voices and styles](#voices-and-styles) or [setup checks](#setup-checks).
 See the [REST API reference](https://tts.bhashini.ai/openapi/ui/) for request fields.
+
+## Backend commands
+
+Start with [Node.js](nodejs/README.md), [Java](java/README.md) or
+[C#](dotnet/README.md). Replace the last word in the first translation
+command with a task below. **Every task works with no extra arguments.**
+To supply your own input, add the arguments shown in brackets, without
+typing the brackets. Run from the repository root and move old outputs
+first. Examples are for short recordings and small documents held in memory.
+
+| REST task | Default input | Result |
+| --- | --- | --- |
+| `translate [json]` | [Water](samples/requests/translate.json) | Hindi text |
+| `batch [json]` | [Water and Milk](samples/requests/batch.json) | Translations in input order |
+| `transliterate [json]` | [पानी](samples/requests/transliterate.json) | Kannada script |
+| `document [file source target]` | English HTML to Hindi | `translated.html` (or matching DOCX/PDF extension) |
+| `tts [json]` | [Kannada, TTS v3](samples/requests/tts.json) | `tts.mp3` |
+| `translate-speak [json]` | [Kannada to English, TTS v2](samples/requests/translate-speak.json) | `translate-speak.mp3` |
+| `asr [file language]` | Telugu WAV | Transcript text from WAV or MP3 |
+| `ocr [file]` | JPEG of a library notice | `notice.xml` from a JPEG or PDF |
+| `pdf [file]` | Example OCR XML | `searchable.pdf` |
+
+For a different sentence, use a local copy of the linked JSON file. Edit
+the text and [language or script](#languages-and-scripts), then pass the file
+path, not the JSON string. For example, `node nodejs/example.mjs tts my-voice.json`.
+Use `pdf notice.xml` to convert your saved OCR result without running OCR again.
+
+### Live audio
+
+| WebSocket task | What happens |
+| --- | --- |
+| `stream-tts [json encoding]` | Sends the same input as `tts` and writes numbered files in a new `chunks/` folder. Use `MP3` (default), `WAV` or raw `LINEAR16` PCM. |
+| `stream-stt [file language target]` | Streams the [Telugu sample](samples/audio/telugu.wav) and prints interim and final text. Supply a target for translation, billed separately. |
+
+For translated audio, try `stream-tts samples/requests/translate-speak.json MP3`.
+The client wraps your JSON in a `Synthesize` event and waits for `done`.
+Play chunks in numeric order. Do not concatenate WAV headers.
+
+For transcription, supply a **16 kHz mono PCM16 WAV, up to 30 seconds**.
+These examples treat the file as a single utterance. They send one second
+of raw samples per packet, then `stop`, and wait for `isFinal: true`.
+Interim text replaces the previous guess. Use REST `asr` for the bundled
+48 kHz recordings. For ongoing microphone input, see [speech detection](python/stt/README.md#transcribe-your-microphone).
+
+These examples issue one request per run. A timeout, missing final result
+or disconnected socket can leave partial output. Check [usage](https://app.bhashini.ai/billing)
+before retrying. In an application, reuse your HTTP client and propagate cancellation.
 
 ## Languages and scripts
 
@@ -68,6 +115,11 @@ What should you pass to `--voice` (or `voiceName` in JSON)?
 ### Choose a speech model
 
 The `v1` in `/v1/synthesize` is the API version, not the speech model.
+For Node.js, Java and .NET, set `"ttsModelType": "TTS v2"` or
+`"ttsModelType": "TTS v3"` in your [request file](samples/requests/tts.json).
+Both use the same catalog. For TTS v1, use a name like `Female1` in a
+supported language with `Neutral` and omit `ttsModelType`.
+For Python:
 Use [`--model v2` or `--model v3`](python/tts/README.md#choose-tts-v2-or-v3)
 with a catalog ID. Both models use the same endpoints.
 
@@ -161,14 +213,14 @@ Kannada to English.
 Run from the repository root with the virtual environment active. Install
 only what you need. Each row is independent.
 
-| Task | Python packages | Also needed |
+| Python task or demo | Python packages | Also needed |
 | --- | --- | --- |
 | Translation, transliteration, OCR, MP3 synthesis, direct ASR | `python -m pip install requests` | No external audio tools |
 | [Compressed or concurrent ASR](python/stt/README.md#compress-recordings-before-upload) | `python -m pip install -r python/stt/requirements.txt` | FFmpeg with libopus |
-| [Streaming TTS](python/tts/README.md#receive-audio-as-it-is-generated) | `python -m pip install websockets` | No microphone |
+| [Streaming TTS](python/tts/README.md#receive-audio-as-it-is-generated) or [file streaming](python/stt/README.md#stream-a-recording) | `python -m pip install websockets` | No microphone |
 | [Python microphone](python/stt/README.md#transcribe-your-microphone) | `python -m pip install websockets pyaudio` | Microphone and PortAudio |
 | [Browser dictation](web-app/README.md#run-locally) | None | Local HTTP server and microphone |
-| [Offline regression tests](tests/README.md) | None | Python 3.8+ for Python tests; Node.js 22.7+ for browser tests |
+| [Regression tests](tests/README.md) | None for Python unit tests | Separate cross-language setup |
 
 - **Module not found:** run `python -m pip --version`. If the path isn't in
   `.venv`, [activate the environment](README.md#returning-to-the-examples)

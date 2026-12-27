@@ -1,0 +1,257 @@
+{
+  "info": {
+    "name": "Bhashini.ai REST examples",
+    "description": "Set BHASHINI_API_KEY locally. Send one request at a time: live requests can use credits. Select the supplied samples for file requests.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "apikey",
+    "apikey": [
+      {
+        "key": "key",
+        "value": "X-API-KEY",
+        "type": "string"
+      },
+      {
+        "key": "value",
+        "value": "{{BHASHINI_API_KEY}}",
+        "type": "string"
+      },
+      {
+        "key": "in",
+        "value": "header",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "translate",
+      "protocolProfileBehavior": {
+        "followRedirects": false
+      },
+      "request": {
+        "method": "POST",
+        "url": "https://tts.bhashini.ai/v1/translate",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"inputText\": \"Water\",\n  \"inputLanguage\": \"English\",\n  \"outputLanguage\": \"Hindi\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "batch",
+      "protocolProfileBehavior": {
+        "followRedirects": false
+      },
+      "request": {
+        "method": "POST",
+        "url": "https://tts.bhashini.ai/v1/translate/batch",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "[\n  {\n    \"inputText\": \"Water\",\n    \"inputLanguage\": \"English\",\n    \"outputLanguage\": \"Hindi\"\n  },\n  {\n    \"inputText\": \"Milk\",\n    \"inputLanguage\": \"English\",\n    \"outputLanguage\": \"Hindi\"\n  }\n]",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "transliterate",
+      "protocolProfileBehavior": {
+        "followRedirects": false
+      },
+      "request": {
+        "method": "POST",
+        "url": "https://tts.bhashini.ai/v1/transliterate",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"inputText\": \"पानी\",\n  \"inputScript\": \"Devanagari\",\n  \"outputScript\": \"Kannada\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "tts",
+      "protocolProfileBehavior": {
+        "followRedirects": false
+      },
+      "request": {
+        "method": "POST",
+        "url": "https://tts.bhashini.ai/v1/synthesize",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"text\": \"ನಮಸ್ಕಾರ\",\n  \"language\": \"Kannada\",\n  \"voiceName\": \"kn-f1\",\n  \"ttsModelType\": \"TTS v3\",\n  \"voiceStyle\": \"Neutral\",\n  \"speechRate\": 1\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "translate-speak",
+      "protocolProfileBehavior": {
+        "followRedirects": false
+      },
+      "request": {
+        "method": "POST",
+        "url": "https://tts.bhashini.ai/v1/synthesize",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"text\": \"ನಮಸ್ಕಾರ\",\n  \"language\": \"Kannada\",\n  \"translateToLanguage\": \"English\",\n  \"voiceName\": \"en-kn-f1\",\n  \"ttsModelType\": \"TTS v2\",\n  \"voiceStyle\": \"Neutral\",\n  \"speechRate\": 1\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "document",
+      "protocolProfileBehavior": {
+        "followRedirects": false
+      },
+      "request": {
+        "method": "POST",
+        "url": "https://tts.bhashini.ai/v1/translate/document",
+        "header": [],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "inputLanguage",
+              "value": "English",
+              "type": "text"
+            },
+            {
+              "key": "outputLanguage",
+              "value": "Hindi",
+              "type": "text"
+            },
+            {
+              "key": "file",
+              "type": "file",
+              "src": "samples/documents/notice.html",
+              "contentType": "text/html"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "asr",
+      "protocolProfileBehavior": {
+        "followRedirects": false
+      },
+      "request": {
+        "method": "POST",
+        "url": "https://tts.bhashini.ai/v1/asr",
+        "header": [],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "language",
+              "value": "Telugu",
+              "type": "text"
+            },
+            {
+              "key": "file",
+              "type": "file",
+              "src": "samples/audio/telugu.wav",
+              "contentType": "audio/wav"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "ocr",
+      "protocolProfileBehavior": {
+        "followRedirects": false
+      },
+      "request": {
+        "method": "POST",
+        "url": "https://tts.bhashini.ai/v1/ocr",
+        "header": [],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "file",
+              "type": "file",
+              "src": "samples/images/notice.jpg",
+              "contentType": "image/jpeg"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "pdf",
+      "protocolProfileBehavior": {
+        "followRedirects": false
+      },
+      "request": {
+        "method": "POST",
+        "url": "https://tts.bhashini.ai/v1/ocr/text-pdf",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/xml; charset=utf-8"
+          }
+        ],
+        "body": {
+          "mode": "file",
+          "file": {
+            "src": "samples/documents/scan.xml"
+          }
+        }
+      }
+    }
+  ]
+}
