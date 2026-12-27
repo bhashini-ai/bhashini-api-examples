@@ -23,7 +23,7 @@ python python/tts/simple_tts.py --text "Welcome to the library." --language Engl
 
 [simple_tts.py](simple_tts.py) sends `text`, `language` and `voiceName` as
 JSON to `/v1/synthesize`. The response is audio, not JSON. For a rejected
-voice, check the [language and voice combinations](../../REFERENCE.md).
+voice, check the [voice IDs and supported styles](../../REFERENCE.md#voices-and-styles).
 
 ## Translate and speak in one request
 
@@ -72,7 +72,9 @@ does not play them automatically.
 | `WAV` | `chunk_0.wav` | Audio editors and players |
 | `LINEAR16` | `chunk_0.pcm` | Raw 16-bit samples for software that knows the voice's sample rate |
 
-The default `--style` is `Neutral`. A speech rate of `1.0` is normal;
+The default `--style` is `Neutral`. Check the [voice catalog](../../REFERENCE.md#voice-catalog)
+before changing voices: `hi-m3`, for example, requires `--style Conversational`.
+A speech rate of `1.0` is normal;
 `1.25` is faster. Press **Ctrl+C** to request cancellation. The client
 sends `Stop` if connected. Interrupted runs can leave partial output.
 Check saved files and usage before retrying.

@@ -45,6 +45,47 @@ def check_arguments(parser, *args, **kwargs):
 
 
 class DocumentationTests(unittest.TestCase):
+    def test_reference_language_and_script_names(self):
+        reference = (ROOT / "REFERENCE.md").read_text(encoding="utf-8")
+        rows = re.findall(r"^\| `(\w+)` \| `(\w+)` \|$", reference, re.M)
+        languages = set("Assamese Bengali Bodo Dogri English Gujarati Hindi Kannada Kashmiri Konkani "
+                        "Maithili Malayalam Manipuri Marathi Nepali Odia Punjabi Sanskrit Santali "
+                        "Sindhi Tamil Telugu Urdu".split())
+        self.assertCountEqual([name for name, _ in rows], languages)
+        scripts = dict(rows)
+        self.assertEqual(scripts["Punjabi"], "Gurmukhi")
+        self.assertEqual(scripts["Santali"], "OlChiki")
+        self.assertEqual(scripts["Manipuri"], "Meitei")
+        for variant in ("Kashmiri_Arabic", "Manipuri_Bengali", "Sindhi_Arabic"):
+            self.assertIn(f"`{variant}`", reference)
+
+    def test_reference_voice_styles_and_streaming_examples(self):
+        reference = (ROOT / "REFERENCE.md").read_text(encoding="utf-8")
+        catalog = reference.split("### Voice catalog")[1].split("### Built-in voices")[0]
+        all_styles = set(re.findall(r"`(\w+)`", catalog.split("**All 11**")[1].split(".")[0]))
+        self.assertEqual(all_styles, {"Neutral", "News", "Conversational", "Book", "Command",
+                                      "Happy", "Sad", "Fear", "Disgust", "Anger", "Surprise"})
+        voices = {}
+        for ids, cell in re.findall(r"^\| [^|]+ \| (`[^|]+) \| ([^|]+) \|$", catalog, re.M):
+            styles = all_styles if cell == "All 11" else set(re.findall(r"`(\w+)`", cell))
+            self.assertTrue(styles and styles <= all_styles, cell)
+            for voice in re.findall(r"`([\w-]+)`", ids):
+                self.assertNotIn(voice, voices)
+                voices[voice] = styles
+        self.assertEqual(len(voices), 51)
+        self.assertEqual(sum(len(styles) for styles in voices.values()), 196)
+        self.assertEqual(voices["hi-m3"], {"Conversational"})
+        self.assertEqual(voices["kn-f1"], all_styles)
+        for _, block in shell_blocks():
+            for line in block.replace("\\\n", " ").splitlines():
+                if not line.startswith("python python/tts/websocket_tts.py "):
+                    continue
+                args = shlex.split(line)
+                voice = args[args.index("--voice") + 1]
+                style = args[args.index("--style") + 1] if "--style" in args else "Neutral"
+                if "-" in voice:
+                    self.assertIn(style, voices[voice], line)
+
     def test_local_links_and_heading_anchors(self):
         for guide in GUIDES:
             text = guide.read_text(encoding="utf-8")

@@ -1,46 +1,136 @@
 # Languages, voices and setup checks
 
 [Start here](README.md#get-started) to create an API key and try your first
-request. This page lists example values, not a guarantee that every engine
-supports every combination. For request fields see the [REST API reference](https://tts.bhashini.ai/openapi/ui/).
+request. Use this page to look up [language and script names](#languages-and-scripts),
+[voices and styles](#voices-and-styles) or [setup checks](#setup-checks).
+See the [REST API reference](https://tts.bhashini.ai/openapi/ui/) for request fields.
 
 ## Languages and scripts
 
-Use the names exactly as written, including capitalization. For translation,
-speech synthesis and transcription, use a **language**. For transliteration,
-use a **script**. Hindi and Marathi, for example, share a script.
+Bhashini.ai supports **22 Indian languages plus English**. Use the exact
+capitalization below. Individual services and speech models can support
+different subsets. A language need not have its own native voice in the catalog.
 
-| Language | Script |
+- **Language** describes what is spoken or written. Use it for translation,
+  transcription and speech synthesis.
+- **Script** describes how words are written. Use it for transliteration.
+  For example, to translate पानी from Hindi use `--source Hindi`. To
+  rewrite the same sound in another script use `--source Devanagari`.
+
+| Language value | Script value |
 | --- | --- |
-| Hindi, Marathi | `Devanagari` |
-| Kannada | `Kannada` |
-| Telugu | `Telugu` |
-| Tamil | `Tamil` |
-| Malayalam | `Malayalam` |
-| Bengali | `Bengali` |
+| `Assamese` | `Bengali` |
+| `Bengali` | `Bengali` |
+| `Bodo` | `Devanagari` |
+| `Dogri` | `Devanagari` |
+| `English` | `English` |
+| `Gujarati` | `Gujarati` |
+| `Hindi` | `Devanagari` |
+| `Kannada` | `Kannada` |
+| `Kashmiri` | `Devanagari` |
+| `Konkani` | `Devanagari` |
+| `Maithili` | `Devanagari` |
+| `Malayalam` | `Malayalam` |
+| `Manipuri` | `Meitei` |
+| `Marathi` | `Devanagari` |
+| `Nepali` | `Devanagari` |
+| `Odia` | `Odia` |
+| `Punjabi` | `Gurmukhi` |
+| `Sanskrit` | `Devanagari` |
+| `Santali` | `OlChiki` |
+| `Sindhi` | `Devanagari` |
+| `Tamil` | `Tamil` |
+| `Telugu` | `Telugu` |
+| `Urdu` | `Urdu` |
 
-For English text translation use `English`. Use `Auto` as a translation
-**source**, not a target. Start with an explicit language for short words.
-See [translation](python/translation/README.md) and [transliteration](python/transliteration/README.md)
-for the difference between translating a word and rewriting its sounds.
+**Alternate scripts:** For Kashmiri or Sindhi in Arabic script, use the
+language value `Kashmiri_Arabic` or `Sindhi_Arabic` and the script value
+`Urdu`. For Manipuri in Bengali script, use `Manipuri_Bengali` and `Bengali`.
+These values select a different writing system for the same language.
+
+**Additional language values:** `Bhojpuri`, `Chhattisgarhi` and `Magahi`
+also appear in the language selector. All three use `Devanagari`.
+
+For [translation](python/translation/README.md), `Auto` can detect the source
+language, not the target. Choose an explicit source for short words.
+For [transliteration](python/transliteration/README.md), use the script
+column. Not every pair of scripts supports conversion in both directions.
 
 ## Voices and styles
 
-Start with `Female1` or `Male1` and the default `Neutral` style. These are
-the built-in voice names configured for the following languages:
+Choose a **voice ID** for the speaker and a **style** for how they speak.
+For example, to hear Kannada in a newsreader's tone, use `kn-f1` with `News`:
+
+```sh
+python python/tts/websocket_tts.py --text "ನಮಸ್ಕಾರ" --lang Kannada --voice kn-f1 --style News
+```
+
+This [streaming example](python/tts/README.md#receive-audio-as-it-is-generated)
+uses credits and writes MP3 chunks. In a JSON request, use `"voiceName": "kn-f1"`
+and `"voiceStyle": "News"`. Use the ID, not the display name “Kannada Female 1”.
+
+### Voice catalog
+
+The 51 voices below are grouped by their catalog labels and supported styles.
+In a voice ID, `f` means female and `m` means male. The number distinguishes
+voices within the group.
+For the English groups, use `English` as the language. For example,
+`English-Kannada` describes the voice `en-kn-f1`, not a language value.
+The app also offers non-English catalog voices across Indian languages.
+
+**All 11** means `Neutral`, `News`, `Conversational`, `Book`, `Command`,
+`Happy`, `Sad`, `Fear`, `Disgust`, `Anger` and `Surprise`.
+The default is `Neutral`. **For `hi-m3`, specify `--style Conversational`**:
+it is the only style for that voice.
+
+| Voice group | Voice IDs | Supported styles |
+| --- | --- | --- |
+| English-Hindi | `en-hi-f2` | `Neutral`, `Conversational`, `Command` |
+| English-Hindi | `en-hi-m1` | `Neutral`, `Book` |
+| English-Kannada | `en-kn-f1` | `Neutral`, `Book` |
+| English-Kannada | `en-kn-m1`, `en-kn-m2` | `Neutral`, `News`, `Book` |
+| English-Konkani | `en-kok-f1`, `en-kok-f2`, `en-kok-m1`, `en-kok-m2` | `Neutral`, `Book` |
+| English-Malayalam | `en-ml-f1`, `en-ml-m1` | `Neutral`, `Book` |
+| English-Tamil | `en-ta-f1`, `en-ta-m1` | `Neutral`, `Book` |
+| English-Telugu | `en-te-f1` | `Neutral` |
+| Hindi | `hi-f1` | All 11 |
+| Hindi | `hi-f2` | `Neutral`, `Book` |
+| Hindi | `hi-f3` | `Neutral`, `News` |
+| Hindi | `hi-m1` | `Neutral` |
+| Hindi | `hi-m2` | `Neutral`, `Conversational`, `Book` |
+| Hindi | `hi-m3` | `Conversational` |
+| Kannada | `kn-f1`, `kn-m1` | All 11 |
+| Kannada | `kn-f2` | `Neutral`, `Conversational`, `Book`, `Command`, `Happy`, `Sad`, `Fear`, `Disgust`, `Anger`, `Surprise` |
+| Kannada | `kn-f3` | `Neutral`, `News`, `Book` |
+| Kannada | `kn-f4` | `Neutral` |
+| Kannada | `kn-f5`, `kn-m2` | `Neutral`, `Book` |
+| Kannada | `kn-m3` | `Neutral`, `News`, `Conversational`, `Book` |
+| Kannada | `kn-m4` | `Neutral`, `Conversational`, `Command`, `Happy`, `Sad`, `Fear`, `Disgust`, `Anger`, `Surprise` |
+| Konkani | `kok-m1` | All 11 |
+| Malayalam | `ml-m1` | All 11 |
+| Malayalam | `ml-f1` | `Neutral`, `News`, `Book`, `Command`, `Happy`, `Sad`, `Fear`, `Disgust`, `Anger`, `Surprise` |
+| Marathi | `mr-f1`, `mr-m1` | All 11 |
+| Marathi | `mr-f2`, `mr-f4`, `mr-m2` | `Neutral`, `Book` |
+| Marathi | `mr-f3`, `mr-f5`, `mr-f6`, `mr-m5`, `mr-m6` | `Neutral` |
+| Marathi | `mr-m3`, `mr-m4` | `Neutral`, `News`, `Book` |
+| Sanskrit | `sa-m1` | All 11 |
+| Tamil | `tam-f1`, `tam-f2`, `tam-m1`, `tam-m2`, `tam-m3` | `Neutral`, `Conversational` |
+| Tamil | `tam-m5` | `Neutral` |
+
+### Built-in voices
+
+These language-specific names are separate from the catalog IDs above.
+Use `Neutral` with them. For example, `Female1` and `kn-f1` are different
+voice choices. For [translated speech](python/tts/README.md#translate-and-speak-in-one-request),
+choose a name available in both languages.
 
 | Language | Female voices | Male voices |
 | --- | --- | --- |
-| English, Telugu | Female1, Female2, Female3 | Male1, Male2, Male3 |
-| Hindi | Female1, Female2 | Male1, Male2 |
-| Kannada | Female1, Female2 | Male1 |
-| Bengali | Female1 | Male1, Male2 |
-| Tamil, Malayalam, Marathi | Female1 | Male1 |
-
-For translated speech, choose a name supported in both languages.
-Streaming TTS also accepts `--style`. Styles such as `Happy`, `News` or
-`Conversational` require a voice with that style. Changing the option does
-not give every voice that ability. If rejected, start again with `Neutral`.
+| English, Telugu | `Female1`, `Female2`, `Female3` | `Male1`, `Male2`, `Male3` |
+| Hindi | `Female1`, `Female2` | `Male1`, `Male2` |
+| Kannada | `Female1`, `Female2` | `Male1` |
+| Bengali | `Female1` | `Male1`, `Male2` |
+| Tamil, Malayalam, Marathi | `Female1` | `Male1` |
 
 ## Setup checks
 
