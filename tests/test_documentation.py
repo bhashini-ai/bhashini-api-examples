@@ -61,7 +61,7 @@ class DocumentationTests(unittest.TestCase):
 
     def test_reference_voice_styles_and_streaming_examples(self):
         reference = (ROOT / "REFERENCE.md").read_text(encoding="utf-8")
-        catalog = reference.split("### Voice catalog")[1].split("### Built-in voices")[0]
+        catalog = reference.split("### TTS v2 and v3 voices")[1].split("\n### ", 1)[0]
         all_styles = set(re.findall(r"`(\w+)`", catalog.split("**All 11**")[1].split(".")[0]))
         self.assertEqual(all_styles, {"Neutral", "News", "Conversational", "Book", "Command",
                                       "Happy", "Sad", "Fear", "Disgust", "Anger", "Surprise"})

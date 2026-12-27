@@ -58,7 +58,16 @@ column. Not every pair of scripts supports conversion in both directions.
 
 ## Voices and styles
 
-Choose a **voice ID** for the speaker and a **style** for how they speak.
+What should you pass to `--voice` (or `voiceName` in JSON)?
+
+- **[TTS v1 voices](#tts-v1-voices)** use names such as `Female1` and `Male1`.
+  The language determines which speaker you hear.
+- **[TTS v2 and v3 voices](#tts-v2-and-v3-voices)** share a catalog of voice IDs such as `kn-f1`.
+  Choose a speaker and a style listed for that voice.
+
+The TTS version identifies the speech model, not the API path.
+For example, `/v1/synthesize` accepts voice IDs from the shared TTS v2 and v3 catalog.
+
 For example, to hear Kannada in a newsreader's tone, use `kn-f1` with `News`:
 
 ```sh
@@ -69,7 +78,7 @@ This [streaming example](python/tts/README.md#receive-audio-as-it-is-generated)
 uses credits and writes MP3 chunks. In a JSON request, use `"voiceName": "kn-f1"`
 and `"voiceStyle": "News"`. Use the ID, not the display name “Kannada Female 1”.
 
-### Voice catalog
+### TTS v2 and v3 voices
 
 The 51 voices below are grouped by their catalog labels and supported styles.
 In a voice ID, `f` means female and `m` means male. The number distinguishes
@@ -117,12 +126,15 @@ it is the only style for that voice.
 | Tamil | `tam-f1`, `tam-f2`, `tam-m1`, `tam-m2`, `tam-m3` | `Neutral`, `Conversational` |
 | Tamil | `tam-m5` | `Neutral` |
 
-### Built-in voices
+### TTS v1 voices
 
-These language-specific names are separate from the catalog IDs above.
-Use `Neutral` with them. For example, `Female1` and `kn-f1` are different
-voice choices. For [translated speech](python/tts/README.md#translate-and-speak-in-one-request),
-choose a name available in both languages.
+`Female1` selects a different speaker in Kannada than it does in Hindi.
+Even in Kannada, `Female1` and `kn-f1` are two different voices.
+Use the default `Neutral` style with the names below.
+
+For [translated speech](python/tts/README.md#translate-and-speak-in-one-request),
+choose a name listed for both languages. For example, `Female1` works for
+Kannada to English.
 
 | Language | Female voices | Male voices |
 | --- | --- | --- |

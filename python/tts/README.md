@@ -72,7 +72,7 @@ does not play them automatically.
 | `WAV` | `chunk_0.wav` | Audio editors and players |
 | `LINEAR16` | `chunk_0.pcm` | Raw 16-bit samples for software that knows the voice's sample rate |
 
-The default `--style` is `Neutral`. Check the [voice catalog](../../REFERENCE.md#voice-catalog)
+The default `--style` is `Neutral`. Check the [TTS v2 and v3 voices](../../REFERENCE.md#tts-v2-and-v3-voices)
 before changing voices: `hi-m3`, for example, requires `--style Conversational`.
 A speech rate of `1.0` is normal;
 `1.25` is faster. Press **Ctrl+C** to request cancellation. The client
