@@ -8,7 +8,10 @@ class RequestTests(unittest.TestCase):
     def test_json_samples(self):
         samples = {file.stem: json.loads(file.read_bytes()) for file in (SAMPLES / "requests").glob("*.json")}
         water = {"inputText": "Water", "inputLanguage": "English", "outputLanguage": "Hindi"}
-        self.assertEqual(samples["translate"], water)
+        self.assertEqual(samples["translate"], {
+            "inputText": "Chandrayaan-3 is the third mission in the Chandrayaan programme, a series of lunar-exploration missions developed by ISRO.",
+            "inputLanguage": "English", "outputLanguage": "Hindi",
+        })
         self.assertEqual(samples["batch"], [water, dict(water, inputText="Milk")])
         self.assertEqual(samples["transliterate"], {
             "inputText": "पानी", "inputScript": "Devanagari", "outputScript": "Kannada"})

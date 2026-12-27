@@ -20,7 +20,8 @@ On Windows, use `-o bhashini.exe` and run `.\go\bhashini.exe` instead of
 ./go/bhashini translate
 ```
 
-Expect **पानी** or a similar Hindi translation of “Water”. For your own
+Expect a [Hindi translation of the Chandrayaan-3 sentence](../README.md#4-translate-a-sentence).
+For your own
 text, edit a local copy of [translate.json](../samples/requests/translate.json)
 and pass its path after `translate`.
 

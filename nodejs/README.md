@@ -10,7 +10,8 @@ Use Node.js 22.7 or newer. No npm install is needed.
 node nodejs/example.mjs translate
 ```
 
-Expect **पानी** or a similar translation of “Water”. Replace `translate` with
+Expect a [Hindi translation of the Chandrayaan-3 sentence](../README.md#4-translate-a-sentence).
+Replace `translate` with
 `batch`, `transliterate`, `document`, `asr`, `ocr`, `pdf`, `tts` or `translate-speak`.
 See [inputs and outputs](../REFERENCE.md#backend-commands) before running.
 

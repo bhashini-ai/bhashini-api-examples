@@ -23,7 +23,7 @@ from contracts import ROOT, PATHS, SAMPLES, UPLOADS
 
 KEY = "bha_v1_" + "a" * 22 + "." + "b" * 43
 REPLIES = {
-    "translate": ("text/plain", "पानी".encode(), None),
+    "translate": ("text/plain", "चंद्रयान-3 इसरो द्वारा विकसित चंद्र अन्वेषण अभियानों की श्रृंखला ‘चंद्रयान’ का तीसरा मिशन है।".encode(), None),
     "transliterate": ("text/plain", "ಪಾನಿ".encode(), None),
     "batch": ("application/json", b'{"translatedSentences":["water","milk"]}', None),
     "asr": ("application/json", b'{"text":"hello"}', None),

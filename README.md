@@ -62,14 +62,22 @@ read -rs BHASHINI_API_KEY
 $env:BHASHINI_API_KEY = Read-Host "Bhashini.ai API key" -MaskInput
 ```
 
-### 4. Translate your first word
+### 4. Translate a sentence
 
-Open **one** guide and run its first command after setup, from the repository root:
+Each guide uses the same English sentence for the first translation request:
+
+> Chandrayaan-3 is the third mission in the Chandrayaan programme, a series of lunar-exploration missions developed by ISRO.
+
+From the repository root, run the translation command in the guide for your language:
 [Python](python/README.md), [Node.js](nodejs/README.md), [Java](java/README.md),
 [C#](dotnet/README.md), [PHP](php/README.md) or [Go](go/README.md).
-Each guide starts by translating “Water” from English to Hindi. A response
-such as **पानी** confirms that your client can authenticate and reach the
-translation API. Then [choose another task](#choose-a-task).
+
+The API returns plain text. Your Hindi translation may differ slightly from this example:
+
+> चंद्रयान-3 इसरो द्वारा विकसित चंद्र अन्वेषण अभियानों की श्रृंखला ‘चंद्रयान’ का तीसरा मिशन है।
+
+A successful response confirms that your client can authenticate and reach
+the translation API. You can now [choose another task](#choose-a-task).
 
 ### Try cURL instead
 
@@ -79,7 +87,7 @@ request if you already ran another client. In Bash or zsh, after step 3:
 ```sh
 printf 'X-API-KEY: %s\n' "$BHASHINI_API_KEY" | curl -fsS --max-time 60 --header @- \
   --header 'Content-Type: application/json' \
-  --data '{"inputText":"Water","inputLanguage":"English","outputLanguage":"Hindi"}' \
+  --data '{"inputText":"Chandrayaan-3 is the third mission in the Chandrayaan programme, a series of lunar-exploration missions developed by ISRO.","inputLanguage":"English","outputLanguage":"Hindi"}' \
   https://tts.bhashini.ai/v1/translate
 ```
 

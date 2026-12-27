@@ -8,7 +8,8 @@ Run from the repository root using Bash and cURL 7.55+.
 bash curl/run.sh translate
 ```
 
-Expect **पानी** or a similar Hindi translation. To try another request,
+Expect a [Hindi translation of the Chandrayaan-3 sentence](../README.md#4-translate-a-sentence).
+To try another request,
 replace `translate` with one of the following names. **Each run can use credits.**
 
 | Task | Result |

@@ -4,7 +4,7 @@ Use the PHP 8.2+ command-line client with the cURL extension. You don't
 need Composer or a web server. [Clone the repository and set your key](../README.md#get-started).
 Run from the repository root. Each API request can use credits.
 
-## Translate a word
+## Translate a sentence
 
 Check the extension first. If PHP reports that cURL is missing, enable
 it for the CLI interpreter shown by `php --ini`.
@@ -17,7 +17,8 @@ php --ri curl
 php php/example.php translate
 ```
 
-Expect **पानी** or a similar Hindi translation of “Water”. For your own
+Expect a [Hindi translation of the Chandrayaan-3 sentence](../README.md#4-translate-a-sentence).
+For your own
 text, edit a local copy of [translate.json](../samples/requests/translate.json)
 and pass its path after `translate`.
 

@@ -6,6 +6,9 @@ uses the live service and can consume translation credits.
 
 ## Translate a sentence
 
+Start with the [English-to-Hindi Chandrayaan-3 example](../README.md#translate-a-sentence).
+To try a different language pair, translate a Hindi word into Kannada:
+
 ```sh
 python python/translation/translate.py --text "पानी" --source Hindi --target Kannada
 ```

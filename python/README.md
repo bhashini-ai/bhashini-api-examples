@@ -22,15 +22,16 @@ py -3 -m venv .venv
 python -m pip install requests
 ```
 
-## Translate a word
+## Translate a sentence
 
 This sends a live request and can use credits.
 
 ```sh
-python python/translation/translate.py --text "Water" --source English --target Hindi
+python python/translation/translate.py --text "Chandrayaan-3 is the third mission in the Chandrayaan programme, a series of lunar-exploration missions developed by ISRO." --source English --target Hindi
 ```
 
-Expect **पानी** or a similar Hindi translation. Now try [batch and document
+Expect a [Hindi translation of the Chandrayaan-3 sentence](../README.md#4-translate-a-sentence).
+Now try [batch and document
 translation](translation/README.md), [transliteration](transliteration/README.md),
 [OCR and searchable PDFs](ocr/README.md), [speech synthesis](tts/README.md)
 or [transcription](stt/README.md). For streaming without a microphone, start

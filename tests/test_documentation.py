@@ -118,6 +118,14 @@ class DocumentationTests(unittest.TestCase):
         self.assertIn('Read-Host "Bhashini.ai API key" -MaskInput',
                       (ROOT / "README.md").read_text(encoding="utf-8"))
 
+    def test_first_translation_matches_shared_request(self):
+        request = json.loads((ROOT / "samples/requests/translate.json").read_bytes())
+        self.assertIn("> " + request["inputText"], (ROOT / "README.md").read_text(encoding="utf-8"))
+        commands = [shlex.split(line) for path, block in shell_blocks() if path == Path("python/README.md")
+                    for line in block.splitlines() if line.startswith("python python/translation/translate.py ")]
+        self.assertEqual(commands, [["python", "python/translation/translate.py", "--text", request["inputText"],
+                                     "--source", request["inputLanguage"], "--target", request["outputLanguage"]]])
+
     def test_shell_syntax_and_curl_contract(self):
         curl_count = 0
         for name, block in shell_blocks():
@@ -132,7 +140,7 @@ class DocumentationTests(unittest.TestCase):
                 self.assertIn("@-", args)
                 self.assertEqual(args[-1], "https://tts.bhashini.ai/v1/translate")
                 self.assertEqual(json.loads(args[args.index("--data") + 1]),
-                                 {"inputText": "Water", "inputLanguage": "English", "outputLanguage": "Hindi"})
+                                 json.loads((ROOT / "samples/requests/translate.json").read_bytes()))
         self.assertEqual(curl_count, 1)
 
     def test_documented_commands_match_real_parsers_and_files(self):

@@ -2,7 +2,7 @@
 
 1. [Create an API key](../README.md#1-get-an-api-key). Import [Bhashini.postman_collection.json](Bhashini.postman_collection.json) into Postman.
 2. In a private environment, create a secret variable named `BHASHINI_API_KEY`. Set its **local** value to the full key and select that environment. Do not share or export its value. Postman does not read your shell variable automatically.
-3. Open **translate** and send just that request. Expect HTTP 200 and **पानी** or a similar Hindi translation. **Do not run the whole collection** unless you intend to use credits for every request.
+3. Open **translate** and send just that request. Expect HTTP 200 and a [Hindi translation of the Chandrayaan-3 sentence](../README.md#4-translate-a-sentence). **Do not run the whole collection** unless you intend to use credits for every request.
 
 ## Try another request
 

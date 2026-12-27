@@ -17,7 +17,7 @@ first. Examples are for short recordings and small documents held in memory.
 
 | REST task | Default input | Result |
 | --- | --- | --- |
-| `translate [json]` | [Water](samples/requests/translate.json) | Hindi text |
+| `translate [json]` | [English sentence about Chandrayaan-3](samples/requests/translate.json) | Hindi text |
 | `batch [json]` | [Water and Milk](samples/requests/batch.json) | Translations in input order |
 | `transliterate [json]` | [पानी](samples/requests/transliterate.json) | Kannada script |
 | `document [file source target]` | English HTML to Hindi | `translated.html` (or matching DOCX/PDF extension) |
