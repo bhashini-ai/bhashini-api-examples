@@ -1,4 +1,5 @@
 import io
+import os
 import subprocess
 import asyncio
 import soundfile as sf
@@ -72,7 +73,10 @@ class ASRClientAsync:
 # Example usage
 # -------------------
 async def main():
-    client = ASRClientAsync(api_url="https://tts.bhashini.ai", api_key="YOUR_API_KEY_HERE")
+    api_key = os.getenv("BHASHINI_API_KEY", "").strip()
+    if not api_key:
+        raise SystemExit("Set BHASHINI_API_KEY in your environment before running this example.")
+    client = ASRClientAsync(api_url="https://tts.bhashini.ai", api_key=api_key)
 
     # Run multiple transcriptions concurrently
     results = await asyncio.gather(

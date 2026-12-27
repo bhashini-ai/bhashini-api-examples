@@ -1,11 +1,10 @@
 import asyncio
 import json
-import time
+import os
 import websockets
 import pyaudio
 
 WS_URL = "wss://tts.bhashini.ai/stt/stream"
-API_KEY = "<put-your-api-key-here>"
 
 # Audio parameters (must match server expectations)
 SAMPLE_RATE = 16000
@@ -14,11 +13,8 @@ SAMPLE_WIDTH = 2  # bytes (16-bit PCM)
 FRAME_DURATION_MS = 128
 FRAMES_PER_BUFFER = int(SAMPLE_RATE * FRAME_DURATION_MS / 1000)
 
-p = pyaudio.PyAudio()
-protocol_header = f"apikey.{API_KEY}"
-
-async def stream_microphone(ws):
-    stream = p.open(
+async def stream_microphone(ws, audio):
+    stream = audio.open(
         format=pyaudio.paInt16,
         channels=CHANNELS,
         rate=SAMPLE_RATE,
@@ -51,7 +47,10 @@ async def receive_messages(ws):
 
 
 async def main():
-    async with websockets.connect(WS_URL, max_size=None, subprotocols=[protocol_header]) as ws:
+    api_key = os.getenv("BHASHINI_API_KEY", "").strip()
+    if not api_key:
+        raise SystemExit("Set BHASHINI_API_KEY in your environment before running this example.")
+    async with websockets.connect(WS_URL, max_size=None, subprotocols=[f"apikey.{api_key}"]) as ws:
         # ---- START control message ----
         start_msg = {
             "event": "start",
@@ -76,7 +75,8 @@ async def main():
         await ws.send(json.dumps(start_msg))
         print("➡️ Sent START")
 
-        mic_task = asyncio.create_task(stream_microphone(ws))
+        audio = pyaudio.PyAudio()
+        mic_task = asyncio.create_task(stream_microphone(ws, audio))
         recv_task = asyncio.create_task(receive_messages(ws))
 
         try:
@@ -85,6 +85,8 @@ async def main():
             print("\n🛑 Stopping...")
         finally:
             mic_task.cancel()
+            await asyncio.gather(mic_task, return_exceptions=True)
+            audio.terminate()
             await ws.send(json.dumps({"event": "finalize"}))
             print("➡️ Sent FINALIZE")
             await asyncio.sleep(1)

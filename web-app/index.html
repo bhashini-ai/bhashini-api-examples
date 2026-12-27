@@ -24,7 +24,7 @@
         <div class="demo-grid">
           <label class="field">
             <span>API key</span>
-            <input id="apiKeyInput" type="password" placeholder="Enter your 32-character Bhashini API key" autocomplete="off" spellcheck="false" autocapitalize="off" />
+            <input id="apiKeyInput" type="password" placeholder="Paste your full Bhashini.ai API key" autocomplete="off" spellcheck="false" autocapitalize="off" />
           </label>
 
           <label class="field">
@@ -88,7 +88,7 @@
           </div>
         </div>
 
-        <p id="errorText" class="error-text" hidden></p>
+        <p id="errorText" class="error-text" role="alert" hidden></p>
       </section>
 
       <section class="notes-card">
@@ -99,7 +99,7 @@
           <li>Wire the client into your own UI components, forms, or state management.</li>
         </ul>
         <p class="note-text">
-          This demo must be served from <code>http://</code> or <code>https://</code> so microphone access and AudioWorklet loading can work correctly. The API key field should contain only your 32-character Bhashini API key, not a server URL.
+          Run the demo on localhost or HTTPS for microphone access. Paste the full key starting with <code>bha_v1_</code> or an existing 32-character key. Do not add <code>apikey.</code> or a server URL.
         </p>
       </section>
     </main>

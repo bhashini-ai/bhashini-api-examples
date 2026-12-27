@@ -1,43 +1,50 @@
-# Python Clients for Bhashini.ai Speech Recognition (ASR/STT) API
+# Speech to text with Python
 
-This repository provides two Python clients to interact with the **Bhashini.ai Speech Recognition (ASR/STT) API**:
+Choose a recording for REST or speak into your microphone for WebSocket.
+Follow [Set up Python](../../README.md#2-set-up-python) to activate the virtual
+environment and set `BHASHINI_API_KEY`. All three examples read it from
+the current terminal. Run the commands below from the repository root.
+Live requests can use credits.
 
-- **`ASRClient.py`** — A synchronous client (blocking), implemented with `requests`.
-- **`ASRClientAsync.py`** — An asynchronous client, implemented with `httpx` + `asyncio`, allowing concurrent audio uploads.
+## Transcribe recordings
 
----
+Install FFmpeg with Opus support and check `ffmpeg -version`.
+On Ubuntu, use `sudo apt install ffmpeg`. The clients call FFmpeg directly.
 
-## Prerequisites
+Supply your own recordings in the repository root or change the filenames and
+spoken languages at the bottom of the scripts. No sample recordings are included.
 
-Both clients require **FFmpeg** and specific Python libraries.
+### One file
 
-### 1. Install FFmpeg
+[ASRClient.py](ASRClient.py) expects `kn_sample.wav` in Kannada and prints
+the transcription returned by `/v1/asr`.
+
 ```bash
-sudo apt update && sudo apt install ffmpeg
+python -m pip install soundfile librosa requests
+python python/stt/ASRClient.py
 ```
 
-### 2. Install Python dependencies
-* For **synchronous client** (`ASRClient.py`):
-    ```bash
-    pip install soundfile librosa ffmpeg-python requests
-    ```
+### Several files at once
 
-* For **asynchronous client** (`ASRClientAsync.py`):
-    ```bash
-    pip install soundfile librosa ffmpeg-python httpx
-    ```
+[ASRClientAsync.py](ASRClientAsync.py) sends three requests concurrently:
+`te_sample.wav` (Telugu), `hi_sample.wav` (Hindi) and `kn_sample.wav` (Kannada).
+It prints the results in the order listed.
 
-## Usage
-1. Open the desired client file (`ASRClient.py` or `ASRClientAsync.py`).
-2. Replace `YOUR_API_KEY_HERE` with your **Bhashini.ai API Key**.
-3. Specify the path(s) of your audio files.
-4. Run the client:
-    * **Synchronous**:
-        ```bash
-        python ASRClient.py
-        ```
+```bash
+python -m pip install soundfile librosa httpx
+python python/stt/ASRClientAsync.py
+```
 
-    * **Asynchronous**:
-        ```bash
-        python ASRClientAsync.py
-        ```
+## Transcribe your microphone
+
+[MicrophoneStreamingClient.py](MicrophoneStreamingClient.py) streams microphone
+audio directly without FFmpeg. It defaults to Kannada. To switch languages,
+edit `language` in the start message. PyAudio may require PortAudio.
+
+```bash
+python -m pip install websockets pyaudio
+python python/stt/MicrophoneStreamingClient.py
+```
+
+Speak a sentence and watch the terminal for transcription messages.
+Press **Ctrl+C** to stop.

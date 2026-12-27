@@ -55,8 +55,10 @@ printf '\n'
 export BHASHINI_API_KEY
 ```
 
-Keep the key out of Git, URLs, logs and public browser code. The examples
-below use it from the current shell without editing any source files.
+All five Python examples read `BHASHINI_API_KEY` from the current shell.
+Use the full key as issued, without an `apikey.` prefix. In a new terminal,
+activate the virtual environment and repeat the key prompt. Keep the key
+out of source files, command arguments, URLs, logs and public browser code.
 
 ### 3. Generate speech
 
@@ -104,30 +106,15 @@ Compare the printed transcript with the original Hindi text. Punctuation
 and spelling may differ. For your own recordings, the [Python STT clients](python/stt/)
 also show how to convert audio to mono and compress it with FFmpeg before
 uploading. Their sample filenames are placeholders; supply your own files.
-Pass `os.environ["BHASHINI_API_KEY"]` to the client after importing `os`
-instead of putting a real key in the script.
 
 ## Receive speech in chunks
 
-Use the same key and Python environment. This example calls the
-[WebSocket client](python/tts/websocket_tts.py) directly so the key stays
-out of command-line arguments.
+Run the [WebSocket client](python/tts/websocket_tts.py) in the same terminal.
+It reads the same environment variable as the REST example.
 
 ```bash
 python -m pip install websockets
-python - <<'PY'
-import asyncio
-import os
-from python.tts.websocket_tts import tts_client
-
-asyncio.run(tts_client(
-    text="नमस्ते। आपका स्वागत है।",
-    language="Hindi",
-    voice_name="hi-f1",
-    voice_style="Neutral",
-    api_key=os.environ["BHASHINI_API_KEY"],
-))
-PY
+python python/tts/websocket_tts.py --text "नमस्ते। आपका स्वागत है।" --lang Hindi --voice hi-f1
 ```
 
 The client connects to `wss://tts.bhashini.ai/stream/tts` and sends a
@@ -138,9 +125,9 @@ it does not play them automatically.
 
 ## Try live dictation
 
-**Check your key first.** The [browser demo](web-app/README.md) currently
-accepts only 32-character alphanumeric keys. If your key starts with
-`bha_v1_`, use the Python microphone client below. Do not shorten the key.
+The [browser demo](web-app/README.md) accepts both new `bha_v1_` keys and
+existing 32-character keys. Paste the full key exactly as issued, including
+the dot in a new key. The client adds the `apikey.` prefix for you.
 
 ### Browser
 
@@ -158,10 +145,8 @@ Press **Ctrl+C** in the terminal to stop the local server.
 ### Python
 
 Install `websockets` and `pyaudio` with `python -m pip install websockets pyaudio`.
-PyAudio may also require PortAudio on your system. In
-[MicrophoneStreamingClient.py](python/stt/MicrophoneStreamingClient.py),
-add `import os` and replace the placeholder assignment with
-`API_KEY = os.environ["BHASHINI_API_KEY"]`. The example expects Kannada;
+PyAudio may also require PortAudio on your system. The
+[microphone example](python/stt/MicrophoneStreamingClient.py) expects Kannada;
 change `language` in the start message if you speak another language.
 
 ```bash
@@ -185,6 +170,7 @@ every partial result.
 
 | Symptom | What to check |
 | --- | --- |
+| Set BHASHINI_API_KEY | Repeat the [key prompt](#2-set-up-python) in the terminal where you run Python. The WebSocket client no longer accepts `--api-key`. |
 | HTTP 401 | Check that you used the full, unexpired key, not its masked identifier. Repeat the key prompt in a new terminal. |
 | HTTP 400 | For synthesis, check the language, voice and text. For transcription, check the file and spoken language. |
 | Python cannot find a module or the MP3 | Return to the repository root and activate `.venv`. Check that the first script wrote `tts_output.mp3` there. |
@@ -192,5 +178,17 @@ every partial result.
 
 When finished, run `unset BHASHINI_API_KEY` and `deactivate`. Revoke any
 temporary key you no longer need in [API Keys](https://app.bhashini.ai/my-api).
+
+## Check the examples offline
+
+From the repository root, run the Python tests with the standard library.
+They use synthetic keys and mock the API, audio processing and microphone.
+No credits, installed speech packages or real credentials are needed.
+
+```bash
+python3 -B -m unittest discover -s tests
+```
+
+See the [browser demo tests](web-app/README.md#run-the-offline-tests) for JavaScript.
 
 [Apache License 2.0](LICENSE)

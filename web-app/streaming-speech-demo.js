@@ -167,7 +167,8 @@ async function startStreaming() {
   try {
     await client.start();
     syncButtons();
-  } catch {
+  } catch (error) {
+    showError(error.message || "Streaming speech input failed.");
     syncButtons();
   }
 }

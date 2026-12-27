@@ -4,17 +4,14 @@ import requests
 
 # === CONFIGURATION ===
 BASE_URL = "https://tts.bhashini.ai"
-API_KEY = os.getenv("BHASHINI_API_KEY", "<YOUR_API_KEY>")
 OUTPUT_FILE = "tts_output.mp3"
-
-# Common headers
-headers = {
-    "Content-Type": "application/json",
-    "X-API-KEY": f"{API_KEY}",
-}
 
 def synthesize_tts(text: str, language: str, voice_name: str):
     """Send TTS synthesis request to /v1/synthesize endpoint."""
+    api_key = os.getenv("BHASHINI_API_KEY", "").strip()
+    if not api_key:
+        raise SystemExit("Set BHASHINI_API_KEY in your environment before running this example.")
+    headers = {"Content-Type": "application/json", "X-API-KEY": api_key}
     url = f"{BASE_URL}/v1/synthesize"
 
     payload = {

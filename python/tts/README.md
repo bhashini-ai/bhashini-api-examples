@@ -1,64 +1,39 @@
-## Bhashini.ai Text-to-Speech (TTS) — Python Example
+# Text to speech with Python
 
-This example demonstrates how to synthesize speech from text using the Bhashini.ai TTS REST API from Python.
-It uses the ```/v1/synthesize``` endpoint.
+Use REST for a complete MP3 or WebSocket for audio in chunks.
+Follow [Set up Python](../../README.md#2-set-up-python) to activate your
+virtual environment and set `BHASHINI_API_KEY`. Both examples read it from
+the current terminal. Do not put a key in source code or command arguments.
 
-### Requirements
+In PowerShell 7.1 or later, use a masked prompt for the current session:
 
-* Python 3.7+
-* requests
-
-Install dependencies:
-```bash
-pip install requests
+```powershell
+$env:BHASHINI_API_KEY = Read-Host "Bhashini.ai API key" -MaskInput
 ```
 
-### Set up your API Key
+Run these commands from the repository root. Live requests can use credits.
 
-Before running the script, export your Bhashini API key as an environment variable:
-```bash
-export BHASHINI_API_KEY=<your API key>
-```
-
-On Windows PowerShell, use:
-```bash
-setx BHASHINI_API_KEY "<your API key>"
-```
-
-### Configure ```simple_tts.py```
-
-Open ```simple_tts.py``` in a text editor and update the following variables:
+## Save one MP3
 
 ```bash
-
-OUTPUT_FILE = "output.mp3"          # Path of file where TTS output will be saved
-text = "सौर मंडल में सूर्य और वह खगोलीय पिंड सम्मलित हैं, जो इस मंडल में एक दूसरे से गुरुत्वाकर्षण बल द्वारा बंधे हैं।"  # Input text for synthesis
-lang = "Hindi"                      # Language of the input text
-voice = "Male1"                  # TTS voice name
+python -m pip install requests
+python python/tts/simple_tts.py
 ```
 
-You can fetch the list of available voices from [here](https://app.bhashini.ai/voices.json).
+Open `tts_output.mp3` in the directory where you ran the command.
+[The REST example](simple_tts.py) sends Hindi text to `/v1/synthesize`.
+Change `text`, `lang` and `voice` near the bottom to try another sentence.
+Choose a voice that supports your language.
 
-### Run the Program
-Execute the script:
+## Receive audio as it is generated
+
 ```bash
-python simple_tts.py
+python -m pip install websockets
+python python/tts/websocket_tts.py --text "नमस्ते। आपका स्वागत है।" --lang Hindi --voice hi-f1
 ```
 
-If successful, the output audio file will be saved at the path specified in ```OUTPUT_FILE```.
+[The WebSocket example](websocket_tts.py) saves `chunk_0.mp3`,
+`chunk_1.mp3` and so on. Play the files in numeric order.
+Use `--help` to see the available options. The default style is `Neutral`.
 
-### Output
-
-* File: ```output.mp3``` (or whatever you name it)
-* Format: MP3 (or as returned by the TTS service)
-* Content: Synthesized speech of the input text
-
-### Notes
-
-* Make sure your API key has access to the TTS service.
-* Use proper language names (e.g., Hindi, Kannada, Konkani).
-* Some voices may only support specific languages.
-
-### License
-
-This example is licensed under the [Apache License, Version 2.0](http://www.apache.org/licenses/LICENSE-2.0). You’re free to use, modify, and include this code in your own projects — even commercial ones.
+[Apache License 2.0](../../LICENSE)

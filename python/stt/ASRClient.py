@@ -1,4 +1,5 @@
 import io
+import os
 import subprocess
 import soundfile as sf
 import librosa
@@ -71,7 +72,10 @@ class ASRClient:
 # Example usage
 # -------------------
 if __name__ == "__main__":
-    client = ASRClient(api_url="https://tts.bhashini.ai", api_key="YOUR_API_KEY_HERE")
+    api_key = os.getenv("BHASHINI_API_KEY", "").strip()
+    if not api_key:
+        raise SystemExit("Set BHASHINI_API_KEY in your environment before running this example.")
+    client = ASRClient(api_url="https://tts.bhashini.ai", api_key=api_key)
     result = client.transcribe("kn_sample.wav", language="Kannada")
     print("Transcription:", result)
 

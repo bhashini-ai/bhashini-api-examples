@@ -59,15 +59,22 @@ async def tts_client(text, language, voice_name, voice_style, api_key):
             print(f"Connection closed: {e}")
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Bhashini.ai TTS WebSocket Client Sample")
+    parser = argparse.ArgumentParser(
+        description="Bhashini.ai TTS WebSocket client. Set BHASHINI_API_KEY in your environment."
+    )
     
     parser.add_argument("--text", type=str, required=True, help="Text to synthesize")
     parser.add_argument("--lang", type=str, required=True, help="Language (e.g., Hindi, Kannada)")
     parser.add_argument("--voice", type=str, required=True, help="Voice Name (e.g., hi-f1, kn-f1)")
     parser.add_argument("--style", type=str, default="Neutral", help="Voice Style (e.g., Neutral, Happy, Sad)")
-    parser.add_argument("--api-key", type=str, required=True, help="Bhashini.ai API Key")
-    
-    args = parser.parse_args()
-    
-    asyncio.run(tts_client(args.text, args.lang, args.voice, args.style, args.api_key))
+
+    # Do not echo a key supplied with the removed command-line option.
+    args, unexpected = parser.parse_known_args()
+    if unexpected:
+        parser.error("Unexpected arguments. Use --help and set BHASHINI_API_KEY in your environment.")
+    api_key = os.getenv("BHASHINI_API_KEY", "").strip()
+    if not api_key:
+        parser.error("Set BHASHINI_API_KEY in your environment before running this example.")
+
+    asyncio.run(tts_client(args.text, args.lang, args.voice, args.style, api_key))
 

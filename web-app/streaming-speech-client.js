@@ -4,7 +4,7 @@ const PCM_TARGET_BITS_PER_SAMPLE = 16;
 const PCM_TARGET_NUM_CHANNELS = 1;
 const PCM_CAPTURE_WORKLET_NAME = "pcm-capture-worklet";
 const PCM_CAPTURE_CHUNK_SIZE = 1024;
-const API_KEY_PATTERN = /^[A-Za-z0-9]{32}$/;
+const API_KEY_PATTERN = /^(?:bha_v1_[A-Za-z0-9_-]{22}\.[A-Za-z0-9_-]{43}|[A-Za-z0-9]{32})$/;
 
 export class StreamingSpeechClient {
   constructor({
@@ -56,11 +56,13 @@ export class StreamingSpeechClient {
     if (!this.language) {
       throw new Error("Language is required for voice input.");
     }
-    if (!this.apiKey) {
+    // Use the same validated key even if the input changes during microphone setup.
+    const apiKey = this.apiKey;
+    if (!apiKey) {
       throw new Error("API key is required for voice input.");
     }
-    if (!API_KEY_PATTERN.test(this.apiKey)) {
-      throw new Error("Enter a valid 32-character Bhashini API key. Do not paste a URL or endpoint here.");
+    if (!API_KEY_PATTERN.test(apiKey)) {
+      throw new Error("Paste the full bha_v1_ key or an existing 32-character API key, not a URL.");
     }
 
     const AudioContextClass = window.AudioContext || window.webkitAudioContext;
@@ -98,7 +100,7 @@ export class StreamingSpeechClient {
       this.audioWorkletNode.connect(this.silenceGainNode);
       this.silenceGainNode.connect(this.audioContext.destination);
 
-      this.webSocket = new WebSocket(STREAMING_STT_URL, [`apikey.${this.apiKey}`]);
+      this.webSocket = new WebSocket(STREAMING_STT_URL, [`apikey.${apiKey}`]);
       this.webSocket.binaryType = "arraybuffer";
       this.webSocket.onopen = () => {
         this.isStreaming = true;

@@ -14,14 +14,20 @@ This example shows how to use Bhashini AI's streaming speech-to-text WebSocket A
 
 Serve this directory over HTTP so microphone access and AudioWorklet loading work correctly.
 
-Examples:
+From the repository root:
 
 ```bash
 cd web-app
-python3 -m http.server 8080
+python3 -m http.server 8080 --bind 127.0.0.1
 ```
 
-Then open [http://localhost:8080](http://localhost:8080).
+1. Open [the local demo](http://127.0.0.1:8080).
+2. Paste the full key from [API Keys](https://app.bhashini.ai/my-api). Both new `bha_v1_` keys and existing 32-character keys work. Keep the dot in a new key. Do not paste the masked identifier, a URL or the `apikey.` prefix.
+3. Select your spoken language, click **Start voice input** and allow microphone access. Speak a sentence, pause and click **Stop**.
+
+The demo checks the format before requesting microphone access. The service
+verifies the key when you connect. Live transcription can use credits.
+Never embed a private key in a published web app.
 
 ## Reuse in your own web app
 
@@ -46,4 +52,13 @@ const client = new StreamingSpeechClient({
 await client.start();
 // ...
 await client.stop();
+```
+
+## Run the offline tests
+
+From the repository root, use Node.js 22.7 or newer. No npm install, real key,
+microphone or network connection is needed.
+
+```bash
+node --test tests/streaming-speech-client.test.mjs
 ```
